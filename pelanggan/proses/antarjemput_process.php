@@ -1,7 +1,7 @@
 <?php
 
 session_start();
-
+date_default_timezone_set('Asia/Jakarta');
 
 // ==========================================
 // CEK LOGIN
@@ -28,7 +28,7 @@ $id_user = $_SESSION['id_user'];
 
 $tanggal = $_POST['tanggal'] ?? '';
 $alamat = trim($_POST['alamat'] ?? '');
-
+$detail_alamat = trim($_POST['detail_alamat'] ?? '');
 $layanan_ids = $_POST['layanan'] ?? [];
 
 
@@ -94,11 +94,11 @@ try {
     // HITUNG ESTIMASI SELESAI
     // ======================================
 
-    $tanggal_masuk = new DateTime($tanggal);
-
-    $tanggal_masuk->modify("+{$estimasi_hari} days");
-
-    $estimasi_selesai = $tanggal_masuk->format('Y-m-d');
+    $tanggal_masuk = new DateTime();
+    $tanggal_estimasi = clone $tanggal_masuk;
+    $tanggal_estimasi->modify('+' . (int) $estimasi_hari . ' days');
+    $tgl_masuk = $tanggal_masuk->format('Y-m-d H:i:s');
+    $estimasi_selesai = $tanggal_estimasi->format('Y-m-d');
 
 
     // ======================================
@@ -109,8 +109,10 @@ try {
             id_user,
             jenis_pesanan,
             tgl_masuk,
+            tgl_penjemputan,
             estimasi_selesai,
             alamat_antar_jemput,
+            detail_alamat,
             status_pesanan,
             waktu_update_status,
             total_harga
@@ -119,8 +121,10 @@ try {
             :id_user,
             :jenis_pesanan,
             :tgl_masuk,
+            :tgl_penjemputan,
             :estimasi_selesai,
             :alamat_antar_jemput,
+            :detail_alamat,
             :status_pesanan,
             NOW(),
             :total_harga
@@ -134,10 +138,12 @@ try {
     $stmtPesanan->execute([
         'id_user' => $id_user,
         'jenis_pesanan' => 'Antar-Jemput',
-        'tgl_masuk' => $tanggal,
+        'tgl_masuk' => $tgl_masuk,
+        'tgl_penjemputan' => $tanggal,
         'estimasi_selesai' => $estimasi_selesai,
         'alamat_antar_jemput' => $alamat,
-        'status_pesanan' => 'Menunggu Konfirmasi',
+        'detail_alamat' => $detail_alamat,
+        'status_pesanan' => 'Menunggu',
         'total_harga' => 0
     ]);
 

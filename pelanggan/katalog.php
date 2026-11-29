@@ -1,5 +1,5 @@
 <?php
-
+require_once __DIR__ . '/cek-ganti-password.php';
 session_start();
 
 require_once '../includes/koneksi.php';

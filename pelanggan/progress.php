@@ -1,5 +1,5 @@
-
 <?php
+require_once __DIR__ . '/cek-ganti-password.php';
 session_start();
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {

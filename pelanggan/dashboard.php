@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/cek-ganti-password.php';
 session_start();
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -9,7 +10,7 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
 require_once '../includes/koneksi.php';
 $id_user = $_SESSION['id_user'];
 $sql = "SELECT p.id_pesanan, p.jenis_pesanan, p.tgl_masuk, p.status_pesanan, p.total_harga,
-                l.jenis_layanan, dp.jumlah, l.satuan
+                l.jenis_layanan, dp.jumlah, l.satuan, p.waktu_update_status
         FROM pesanan p
         LEFT JOIN detail_pesanan dp on p.id_pesanan = dp.id_pesanan
         LEFT JOIN layanan l on dp.id_layanan = l.id_layanan
@@ -79,6 +80,7 @@ include 'includes/sidebar.php';
             <?php foreach (array_slice($pesanan_berjalan, 0, 1) as $p): ?>
                 <?php 
                     $status = strtolower(trim($p['status_pesanan'] ?? ''));
+                    $waktu_update = !empty($p['waktu_update_status']) ? date('d M Y, H.i', strtotime($p['waktu_update_status'])) : '-';
                     $jenis_pesanan = strtolower(trim($p['jenis_pesanan'] ?? ''));
 
                     if ($jenis_pesanan === 'antar-jemput') {
@@ -121,9 +123,6 @@ include 'includes/sidebar.php';
             </div>
         </div>
             
-
-            <!-- progress -->
-
             <!-- progress -->
 
             <div class="progress-wrapper">
@@ -186,6 +185,9 @@ include 'includes/sidebar.php';
                         </div>
 
                         <span><?= htmlspecialchars($label) ?></span>
+                        <?php if ($nomor === $tahap): ?>
+                            <small><?= htmlspecialchars($waktu_update) ?></small>
+                        <?php endif; ?>
 
                     </div>
 

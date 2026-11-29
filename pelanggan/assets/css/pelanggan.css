@@ -898,6 +898,40 @@ a{
         0 0 0 2px rgba(67, 136, 189, 0.12);
 }
 
+/* TEXTAREA DETAIL ALAMAT */
+
+.form-section textarea {
+    width: 100%;
+    min-height: 90px;
+
+    border: 1px solid #b9b9b9;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #244c73;
+
+    padding: 11px;
+
+    font-family: inherit;
+    font-size: 15px;
+
+    outline: none;
+    resize: none;
+    box-sizing: border-box;
+
+    margin-bottom: 19px;
+}
+
+.form-section textarea::placeholder {
+    color: #8c8c8c;
+}
+
+.form-section textarea:focus {
+    border-color: #4388bd;
+
+    box-shadow:
+        0 0 0 2px rgba(67, 136, 189, 0.12);
+}
 
 /* JADWAL */
 

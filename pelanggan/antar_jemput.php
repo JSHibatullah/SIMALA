@@ -1,8 +1,6 @@
 <?php
-
+require_once __DIR__ . '/cek-ganti-password.php';
 session_start();
-
-
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
     header('Location: ../login.php');
@@ -156,6 +154,14 @@ include 'includes/sidebar.php';
                 placeholder="Masukkan alamat lengkap"
                 required
             >
+
+            <label for="detail_alamat">
+                Detail Alamat
+            </label>
+
+            <textarea id="detail_alamat" name="detail_alamat"
+                placeholder="Tambahkan detail alamat untuk mempermudah kurir"
+                rows="3"></textarea>
         </section>
 
 
