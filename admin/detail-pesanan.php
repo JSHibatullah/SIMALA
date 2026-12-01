@@ -10,6 +10,17 @@ if (empty($id_pesanan)) {
     die("Pesanan tidak ditemukan.");
 }
 
+$halamanKembali = $_GET['from'] ?? 'kelola-pesanan.php';
+
+$halamanYangDiizinkan = [
+    'dashboard.php',
+    'kelola-pesanan.php'
+];
+
+if (!in_array($halamanKembali, $halamanYangDiizinkan)) {
+    $halamanKembali = 'kelola-pesanan.php';
+}
+
 // Mengambil data pesanan dan pelanggan
 $sql = "SELECT p.*, u.nama_user, u.no_hp, u.email, u.alamat AS alamat_pelanggan
     FROM pesanan p
@@ -47,9 +58,15 @@ if (isset($_POST['lanjut_proses'])){
             'status' => $status_baru,
             'id_pesanan' => $id_pesanan
         ]);
+        
+        $halamanKembali = $_POST['from'] ?? 'kelola-pesanan.php';
 
-
-        header("Location: detail-pesanan.php?id_pesanan=" . urlencode($id_pesanan));
+        header(
+            "Location: detail-pesanan.php?id_pesanan=" .
+            urlencode($id_pesanan) .
+            "&from=" .
+            urlencode($halamanKembali)
+        );
         exit;
     } else{
         $pesan = "Pesanan sudah mencapai proses terakhir";
@@ -88,7 +105,8 @@ include 'includes/sidebar.php';
     <section class="judul-halaman">
         <div>
             <div class="judul-dengan-panah">
-                <a href="kelola-pesanan.php" class="btn-kembali">
+                <a href="<?= htmlspecialchars($halamanKembali) ?>"
+                    class="btn-kembali">
                     <span class="panah-kembali">&lsaquo;</span>
                 </a>
 
@@ -99,10 +117,10 @@ include 'includes/sidebar.php';
             <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
 
-        <a href="edit-pesanan.php?id_pesanan=<?= urlencode($pesanan['id_pesanan']) ?>"
+        <!-- <a href="edit-pesanan.php?id_pesanan=<?= urlencode($pesanan['id_pesanan']) ?>"
            class="btn-edit-pesanan">
             Edit Pesanan
-        </a>
+        </a> -->
     </section>
 
     <!-- Informasi pelanggan -->
@@ -176,9 +194,8 @@ include 'includes/sidebar.php';
             </div>
 
             <form method="POST">
-                <button type="submit"
-                        name="lanjut_proses"
-                        class="btn-lanjut-proses">
+                 <input type="hidden" name="from" value="<?= htmlspecialchars($halamanKembali) ?>">
+                <button type="submit" name="lanjut_proses" class="btn-lanjut-proses">
                     Lanjut Proses →
                 </button>
             </form>
@@ -230,7 +247,7 @@ include 'includes/sidebar.php';
                         <span>
                             <?= htmlspecialchars($layanan['jumlah']) ?>
                             <?= htmlspecialchars($layanan['satuan']) ?> x Rp
-                            <?= htmlspecialchars($layanan['harga_per_layanan']) ?>
+                            <?= number_format((float)$layanan['harga_per_layanan'], 0, ',', '.') ?>
                         </span>
                     </div>
 
@@ -247,6 +264,11 @@ include 'includes/sidebar.php';
                     Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?>
                 </strong>
             </div>
+
+            <a href="edit-pesanan.php?id_pesanan=<?= urlencode($pesanan['id_pesanan']) ?>"
+                class="btn-kelola-pembayaran">
+                Kelola Rincian Pesanan
+            </a>
         </section>
 
         <!-- Informasi berdasarkan jenis pesanan -->

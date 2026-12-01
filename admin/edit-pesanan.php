@@ -9,6 +9,13 @@ if (empty($id_pesanan)) {
     die("ID pesanan tidak ditemukan");
 }
 
+$stmtLayanan = $pdo->query("SELECT id_layanan, jenis_layanan, harga_per_layanan, satuan
+    FROM layanan
+    ORDER BY jenis_layanan
+");
+
+$daftarLayanan = $stmtLayanan->fetchAll(PDO::FETCH_ASSOC);
+
 $sql = "WITH edit_pesanan AS (
 	SELECT u.nama_user, p.id_pesanan, dp.id_detail_pesanan,
         l.jenis_layanan, dp.jumlah AS berat, l.satuan, l.harga_per_layanan,
@@ -88,15 +95,20 @@ include __DIR__ . '/includes/sidebar.php';
 
 <main class="main-content halaman-edit-pesanan">
     <section class="judul-halaman">
-        <div>
-            <div class="judul-dengan-panah">
-                <a href="edit-pesanan.php?id_pesanan=<?= urlencode($id_pesanan) ?>">
-                    Edit Pesanan
-                </a>
-            </div>
-            <p>Perbarui informasi dan rincian pesanan pelanggan</p>
+    <div>
+        <div class="judul-dengan-panah">
+            <a href="detail-pesanan.php?id_pesanan=<?= urlencode($id_pesanan) ?>"
+               class="btn-kembali">
+                <span class="panah-kembali">&lsaquo;</span>
+            </a>
+
+            <h1>
+                Edit Pesanan
+            </h1>
         </div>
-    </section>
+        <p>Perbarui informasi dan rincian pesanan pelanggan</p>
+    </div>
+</section>
 
     <form method="POST" onsubmit="return confirm('Apakah data sudah benar?')">
         <input type="hidden" name="id_pesanan" value="<?= htmlspecialchars($id_pesanan) ?>">
@@ -139,8 +151,8 @@ include __DIR__ . '/includes/sidebar.php';
 
                         <div class="edit-group">
                             <label>Berat</label>
-                            <input type="number" name="jumlah[]"  class="edit-input berat"
-                                value="<?= htmlspecialchars($item['berat']) ?>"
+                            <input type="number" name="jumlah[]" class="edit-input berat"
+                                placeholder="Masukkan berat"
                                 min="0.01" step="0.01" required>
                         </div>
 
@@ -170,12 +182,12 @@ include __DIR__ . '/includes/sidebar.php';
             <?php endforeach; ?>
 
             <!-- Tambah pesanan -->
-            <a
-                href="tambah-pesanan.php?id_pesanan=<?= urlencode($id_pesanan) ?>"
-                class="edit-add">
+            <div id="containerPesananBaru"></div>
+
+            <button type="button" class="edit-add" id="tambahPesanan">
                 <span>+</span>
                 Tambah Pesanan
-            </a>
+            </button>
         </section>
 
         <!-- Total keseluruhan -->
@@ -196,5 +208,106 @@ include __DIR__ . '/includes/sidebar.php';
         </section>
     </form>
 </main>
+<script>
+const tombolTambah = document.getElementById('tambahPesanan');
+const containerPesananBaru = document.getElementById('containerPesananBaru');
+
+tombolTambah.addEventListener('click', function () {
+    const jumlahPesanan = document.querySelectorAll('.edit-item-layanan').length;
+    const nomorPesanan = jumlahPesanan + 1;
+
+    const section = document.createElement('div');
+    section.className = 'edit-item-layanan';
+
+    section.innerHTML = `
+        <h4>Pesanan ${nomorPesanan}</h4>
+
+        <div class="edit-detail-grid">
+
+            <div class="edit-group">
+                <label>Jenis Layanan</label>
+                <select class="edit-input pilih-layanan">
+                    <option value="">-- Pilih Layanan --</option>
+
+                    <?php foreach ($daftarLayanan as $layanan): ?>
+                        <option
+                            value="<?= $layanan['id_layanan'] ?>"
+                            data-harga="<?= $layanan['harga_per_layanan'] ?>"
+                            data-satuan="<?= htmlspecialchars($layanan['satuan']) ?>"
+                        >
+                            <?= htmlspecialchars($layanan['jenis_layanan']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="edit-group">
+                <label>Berat</label>
+                <input type="number"
+                       class="edit-input berat"
+                       placeholder="Masukkan berat"
+                       min="0.01"
+                       step="0.01">
+            </div>
+
+            <div class="edit-group">
+                <label>Satuan</label>
+                <input type="text"
+                       class="edit-input satuan-layanan"
+                       placeholder="-"
+                       readonly>
+            </div>
+
+            <div class="edit-group">
+                <label>Harga per Layanan</label>
+                <input type="text"
+                       class="edit-input harga-layanan"
+                       placeholder="-"
+                       readonly>
+            </div>
+
+            <div class="edit-group">
+                <label>Subtotal</label>
+                <input type="text"
+                       class="edit-input harga"
+                       data-harga="0"
+                       value="Rp0"
+                       readonly>
+            </div>
+
+        </div>
+    `;
+
+    containerPesananBaru.appendChild(section);
+});
+
+// Saat layanan dipilih, isi harga dan satuan
+document.addEventListener('change', function (event) {
+    if (!event.target.classList.contains('pilih-layanan')) return;
+
+    const select = event.target;
+    const section = select.closest('.edit-item-layanan');
+    const option = select.selectedOptions[0];
+
+    const harga = parseFloat(option.dataset.harga) || 0;
+    const satuan = option.dataset.satuan || '';
+
+    section.querySelector('.satuan-layanan').value = satuan;
+
+    section.querySelector('.harga-layanan').value =
+        'Rp' + harga.toLocaleString('id-ID');
+
+    section.querySelector('.harga').dataset.harga = harga;
+
+    hitungSemua();
+});
+
+// Supaya jumlah pada section baru ikut menghitung subtotal
+document.addEventListener('input', function (event) {
+    if (event.target.classList.contains('berat')) {
+        hitungSemua();
+    }
+});
+</script>
 
 <script src="assets/js/edit-pesanan.js"></script>

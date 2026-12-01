@@ -6,7 +6,6 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
     exit;
 }
 
-date_default_timezone_set('Asia/Jakarta');
 require_once '../includes/koneksi.php';
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Dashboard";
@@ -37,13 +36,13 @@ $stmtDashboard = $pdo->query($sqlDashboard);
 $statistik = $stmtDashboard->fetch(PDO::FETCH_ASSOC);
 
 $sqlPesanan = "WITH data_pesanan AS (
-    SELECT p.id_pesanan, u.nama_user, p.status_pesanan AS status, p.jenis_pesanan,
+    SELECT p.id_pesanan, u.nama_user, p.status_pesanan AS status, p.jenis_pesanan, p.tgl_masuk,
         STRING_AGG(DISTINCT l.jenis_layanan, ', ') AS layanan
     FROM users u
     LEFT JOIN pesanan p ON p.id_user = u.id_user
     LEFT JOIN detail_pesanan dp ON dp.id_pesanan = p.id_pesanan
     LEFT JOIN layanan l ON l.id_layanan = dp.id_layanan
-    GROUP BY p.id_pesanan, u.nama_user, p.status_pesanan, p.jenis_pesanan)
+    GROUP BY p.id_pesanan, u.nama_user, p.status_pesanan, p.jenis_pesanan, p.tgl_masuk)
     SELECT * FROM data_pesanan dt ORDER BY dt.id_pesanan ASC";
 
 $stmtPesanan = $pdo->query($sqlPesanan);
@@ -74,31 +73,28 @@ function formatTanggal($tanggal) {
 
 function warnaStatus($status) {
 
-    if (
-        cekStatus($status, 'menunggu')
-    ) {
+    if (cekStatus($status, 'menunggu')) {
         return 'status-menunggu';
     }
 
-    if (
-        cekStatus($status, 'diproses') ||
-        cekStatus($status, 'dijemput')
-    ) {
-        return 'status-proses';
+    if (cekStatus($status, 'dijemput')) {
+        return 'status-dijemput';
     }
 
-    if (
-        cekStatus($status, 'selesai') ||
-        cekStatus($status, 'diambil')
-    ) {
+    if (cekStatus($status, 'diproses')) {
+        return 'status-diproses';
+    }
+
+    if (cekStatus($status, 'diantar')) {
+        return 'status-diantar';
+    }
+
+    if (cekStatus($status, 'diambil')) {
+        return 'status-diambil';
+    }
+
+    if (cekStatus($status, 'selesai')) {
         return 'status-selesai';
-    }
-
-    if (
-        cekStatus($status, 'siap') ||
-        cekStatus($status, 'diantar')
-    ) {
-        return 'status-siap';
     }
 
     return 'status-default';
@@ -131,8 +127,7 @@ foreach ($pesanan as $p) {
     // Pesanan sedang dikerjakan
     elseif (in_array($status, [
         cekStatus($status, 'diproses') ||
-        cekStatus($status, 'proses') ||
-        cekStatus($status, 'dijemput')
+        cekStatus($status, 'proses') 
     ])) {
         $diproses[] = $p;
     }
@@ -177,81 +172,67 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
 ?>
 
 <main class="main-content dashboard-admin">
-
     <!-- WELCOME -->
     <section class="dashboard-welcome">
-
         <div>
             <span class="tanggal-dashboard">
-                <?= date('d F Y') ?>
+                <?= date('d F Y') ?> | 
+            </span>
+
+             <span class="jam-dashboard" id="jam-dashboard">
+                <?= date('H:i:s') ?> WIB
             </span>
 
             <h1>Dashboard Admin</h1>
-
             <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
-
         <a href="tambah-pesanan.php" class="btn-tambah-dashboard">
             <i data-lucide="plus"></i>
             Tambah Pesanan
         </a>
-
     </section>
 
 
     <!-- STATISTIK -->
     <section class="dashboard-statistik">
-
         <div class="statistik-card">
-
-            <div class="statistik-icon biru">
-                <i data-lucide="shopping-bag"></i>
-            </div>
-
-            <div>
-                <h3><?= $statistik['total_pesanan'] ?></h3>
-                <p>Total Pesanan</p>
-            </div>
-
-        </div>
-
-        <div class="statistik-card">
-
             <div class="statistik-icon kuning">
                 <i data-lucide="clock"></i>
             </div>
-
             <div>
                 <h3><?= $statistik['perlu_konfirmasi'] ?></h3>
                 <p>Perlu Konfirmasi</p>
             </div>
-
         </div>
 
         <div class="statistik-card">
-
             <div class="statistik-icon ungu">
                 <i data-lucide="washing-machine"></i>
             </div>
-
             <div>
                 <h3><?= $statistik['sedang_dikerjakan'] ?></h3>
                 <p>Sedang Dikerjakan</p>
             </div>
-
         </div>
 
         <div class="statistik-card">
-
             <div class="statistik-icon hijau">
                 <i data-lucide="package-check"></i>
             </div>
-
             <div>
                 <h3><?= $statistik['siap_diambil'] ?></h3>
                 <p>Siap Diambil/Diantar</p>
             </div>
+        </div>
 
+        <div class="statistik-card">
+            <div class="statistik-icon biru">
+                <i data-lucide="shopping-bag"></i>
+            </div>
+            <div>
+                <h3><?= rupiah($statistik['total_hari_ini']) ?></h3>
+                <p>Total Pendapatan</p>
+            </div>
         </div>
 
     </section>
@@ -262,11 +243,10 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
 
         <!-- AKSES CEPAT -->
         <div class="dashboard-card akses-card">
-
             <div class="card-heading">
                 <div>
                     <h3>Akses Cepat</h3>
-                    <p>Pintasan fitur administrasi</p>
+                    <p>Pintasan fitur</p>
                 </div>
             </div>
 
@@ -302,8 +282,8 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
 
             <div class="card-heading">
                 <div>
-                    <h3>Pesanan Perlu Konfirmasi</h3>
-                    <p>Pesanan yang membutuhkan tindakan admin</p>
+                    <h3>Pesanan Perlu Dikerjakan</h3>
+                    <p>Pesanan yang harus dikerjakan</p>
                 </div>
 
                 <a href="kelola-pesanan.php?status=Menunggu">
@@ -312,15 +292,10 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
             </div>
 
             <?php if (count($daftarMenunggu) > 0): ?>
-
                 <div class="daftar-pesanan">
-
                     <?php foreach ($daftarMenunggu as $p): ?>
-
                         <div class="daftar-item">
-
                             <div class="daftar-info">
-
                                 <strong>
                                     #<?= htmlspecialchars(kodePesanan($p['id_pesanan'])) ?>
                                     - <?= htmlspecialchars($p['nama_user']) ?>
@@ -328,32 +303,29 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
 
                                 <span>
                                     <?= htmlspecialchars($p['jenis_pesanan']) ?>
+                                     ·
+                                    <?= !empty($p['tgl_masuk']) 
+                                        ? date('d M Y', strtotime($p['tgl_masuk'])) 
+                                        : '-' ?>
                                 </span>
-
                             </div>
 
-                            <span class="label-status-dashboard status-menunggu">
+                            <span class="label-status-dashboard <?= warnaStatus($p['status']) ?>">
                                 <?= htmlspecialchars($p['status']) ?>
                             </span>
 
-                            <a href="detail-pesanan.php?id=<?= urlencode($p['id_pesanan']) ?>"
-                               class="btn-lihat-dashboard">
+                            <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=dashboard.php"
+                            class="btn-lihat-dashboard">
                                 Detail
                             </a>
-
                         </div>
-
                     <?php endforeach; ?>
-
                 </div>
-
             <?php else: ?>
-
                 <div class="dashboard-kosong">
                     <i data-lucide="check-circle"></i>
                     <p>Tidak ada pesanan yang perlu dikonfirmasi.</p>
                 </div>
-
             <?php endif; ?>
 
         </div>
@@ -366,28 +338,21 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
 
         <!-- SEDANG DIKERJAKAN -->
         <div class="dashboard-card daftar-card">
-
             <div class="card-heading">
                 <div>
                     <h3>Pesanan Sedang Dikerjakan</h3>
                     <p>Pesanan yang sedang diproses</p>
                 </div>
-
                 <a href="kelola-pesanan.php?status=Diproses">
                     Lihat Semua →
                 </a>
             </div>
 
             <?php if (count($daftarDiproses) > 0): ?>
-
                 <div class="daftar-pesanan">
-
                     <?php foreach ($daftarDiproses as $p): ?>
-
                         <div class="daftar-item">
-
                             <div class="daftar-info">
-
                                 <strong>
                                     #<?= htmlspecialchars(kodePesanan($p['id_pesanan'])) ?>
                                     - <?= htmlspecialchars($p['nama_user']) ?>
@@ -403,8 +368,8 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
                                 <?= htmlspecialchars($p['status']) ?>
                             </span>
 
-                            <a href="detail-pesanan.php?id=<?= urlencode($p['id_pesanan']) ?>"
-                               class="btn-lihat-dashboard">
+                            <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=dashboard.php"
+                            class="btn-lihat-dashboard">
                                 Detail
                             </a>
 
@@ -432,7 +397,7 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
             <div class="card-heading">
                 <div>
                     <h3>Permintaan Antar Jemput</h3>
-                    <p>Pesanan delivery yang masih aktif</p>
+                    <p>Pesanan yang harus segera dijemput</p>
                 </div>
 
                 <a href="kelola-pesanan.php?jenis=Antar-Jemput">
@@ -441,15 +406,10 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
             </div>
 
             <?php if (count($daftarAntarJemput) > 0): ?>
-
                 <div class="daftar-pesanan">
-
                     <?php foreach ($daftarAntarJemput as $p): ?>
-
                         <div class="daftar-item">
-
                             <div class="daftar-info">
-
                                 <strong>
                                     #<?= htmlspecialchars(kodePesanan($p['id_pesanan'])) ?>
                                     - <?= htmlspecialchars($p['nama_user']) ?>
@@ -464,151 +424,43 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
                             <span class="label-status-dashboard <?= warnaStatus($p['status']) ?>">
                                 <?= htmlspecialchars($p['status']) ?>
                             </span>
-
-                            <a href="detail-pesanan.php?id=<?= urlencode($p['id_pesanan']) ?>"
+                            <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>"
                                class="btn-lihat-dashboard">
                                 Detail
                             </a>
-
                         </div>
-
                     <?php endforeach; ?>
-
                 </div>
 
             <?php else: ?>
-
                 <div class="dashboard-kosong">
                     <i data-lucide="truck"></i>
                     <p>Tidak ada permintaan antar jemput aktif.</p>
                 </div>
-
             <?php endif; ?>
-
         </div>
-
-    </section>
-
-
-    <!-- PESANAN TERBARU DAN PENDAPATAN -->
-    <section class="dashboard-grid dashboard-grid-bawah">
-
-        <!-- PESANAN TERBARU -->
-        <div class="dashboard-card terbaru-card">
-
-            <div class="card-heading">
-                <div>
-                    <h3>Pesanan Terbaru</h3>
-                    <p>Pesanan terakhir yang masuk ke sistem</p>
-                </div>
-
-                <a href="kelola-pesanan.php">
-                    Lihat Semua →
-                </a>
-            </div>
-
-            <div class="tabel-responsive">
-
-                <table class="tabel-dashboard">
-
-                    <thead>
-                        <tr>
-                            <th>Kode Pesanan</th>
-                            <th>Pelanggan</th>
-                            <th>Jenis Pesanan</th>
-                            <th>Layanan</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <?php if (count($pesananTerbaru) > 0): ?>
-
-                            <?php foreach ($pesananTerbaru as $p): ?>
-
-                                <tr>
-
-                                    <td>
-                                        <strong>
-                                            <?= htmlspecialchars(kodePesanan($p['id_pesanan'])) ?>
-                                        </strong>
-                                    </td>
-
-                                    <td>
-                                        <?= htmlspecialchars($p['nama_user']) ?>
-                                    </td>
-
-                                    <td>
-                                        <?= htmlspecialchars($p['jenis_pesanan']) ?>
-                                    </td>
-
-                                    <td>
-                                        <?= htmlspecialchars($p['layanan']) ?>
-                                    </td>
-
-                                    <td>
-                                        <span class="label-status-dashboard <?= warnaStatus($p['status']) ?>">
-                                            <?= htmlspecialchars($p['status']) ?>
-                                        </span>
-                                    </td>
-
-                                </tr>
-
-                            <?php endforeach; ?>
-
-                        <?php else: ?>
-
-                            <tr>
-                                <td colspan="5" class="data-kosong">
-                                    Belum ada pesanan.
-                                </td>
-                            </tr>
-
-                        <?php endif; ?>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-
-        <!-- NILAI PESANAN HARI INI -->
-        <div class="dashboard-card pendapatan-card">
-
-            <div class="card-heading">
-
-                <div>
-                    <h3>Nilai Pesanan Hari Ini</h3>
-                    <p>Total nilai pesanan yang masuk hari ini</p>
-                </div>
-
-                <div class="pendapatan-icon">
-                    <i data-lucide="wallet"></i>
-                </div>
-
-            </div>
-
-            <strong>
-                <?= rupiah($statistik['total_hari_ini']) ?>
-            </strong>
-
-            <div class="pendapatan-info">
-                <i data-lucide="calendar-days"></i>
-                <?= $statistik['pesanan_hari_ini'] ?> pesanan masuk hari ini
-            </div>
-
-        </div>
-
     </section>
 
 </main>
 
 <script>
     lucide.createIcons();
+
+    function updateJam() {
+        const sekarang = new Date();
+
+        const jam = sekarang.toLocaleTimeString('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+
+        document.getElementById('jam-dashboard').textContent = jam + ' WIB';
+    }
+
+    updateJam();
+    setInterval(updateJam, 1000);
 </script>
 
 </body>

@@ -93,7 +93,7 @@ include 'includes/sidebar.php';
                     <th>Tanggal Masuk</th>
                     <th>Jenis Layanan</th>
                     <th>Status Pesanan</th>
-                    <th>DETAIL</th>
+                    <th>Detail</th>
                 </tr>
             </thead>
 

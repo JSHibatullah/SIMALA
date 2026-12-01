@@ -278,5 +278,8 @@ include __DIR__ . '/includes/sidebar.php';
 </main>
 
 <script src="assets/js/data-pelanggan.js"></script>
+<script>
+    lucide.createIcons();
+</script>
 </body>
 </html>

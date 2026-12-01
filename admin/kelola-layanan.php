@@ -40,7 +40,7 @@ include 'includes/sidebar.php';
                         <small>/<?= htmlspecialchars($data['satuan']) ?></small>
                     </p>
                     <p class="estimasi-layanan">Estimasi Selesai:<?= htmlspecialchars((string) $data['estimasi_hari']) ?> hari</p>
-                    <a href="tambah-pesanan.php?layanan=<?= urlencode((string) $data['id_layanan']) ?>" class="btn-pesan-layanan" data-id="<?= htmlspecialchars((string) $data['id_layanan']) ?>" data-nama="<?= htmlspecialchars($data['jenis_layanan'], ENT_QUOTES, 'UTF-8') ?>">Pesan Layanan</a>
+                    <a href="tambah-pesanan.php?layanan=<?= urlencode((string) $data['id_layanan']) ?>" class="btn-pesan-layanan" data-id="<?= htmlspecialchars((string) $data['id_layanan']) ?>" data-nama="<?= htmlspecialchars($data['jenis_layanan'], ENT_QUOTES, 'UTF-8') ?>">Edit Layanan</a>
                 </div>
             <?php endforeach; ?>
         <?php else : ?>

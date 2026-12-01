@@ -10,6 +10,10 @@ function hitungSemua() {
         const inputBerat = detail.querySelector('.berat');
         const inputHarga = detail.querySelector('.harga');
 
+        if (!inputBerat || !inputHarga) {
+            return;
+        }
+
         const berat = parseFloat(inputBerat.value) || 0;
         const harga = parseFloat(inputHarga.dataset.harga) || 0;
         const subtotal = berat * harga;
@@ -22,9 +26,12 @@ function hitungSemua() {
         formatRupiah(totalSemua);
 }
 
-// Ketika berat diubah
-document.querySelectorAll('.berat').forEach(input => {
-    input.addEventListener('input', hitungSemua);
+// Event untuk semua input berat,
+// termasuk section yang ditambahkan setelah halaman dibuka
+document.addEventListener('input', function(event) {
+    if (event.target.classList.contains('berat')) {
+        hitungSemua();
+    }
 });
 
 // Hitung pertama kali halaman dibuka
