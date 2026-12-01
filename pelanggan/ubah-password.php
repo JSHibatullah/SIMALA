@@ -52,6 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'id_user' => $id_user
                 ]);
 
+                unset($_SESSION['wajib_ganti_password']);
+
                 header('Location: profile.php?status=password-berhasil');
                 exit;
             }
