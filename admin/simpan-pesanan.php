@@ -107,6 +107,10 @@ try {
     ]);
     $pdo->commit();
 
+    // untuk refres mv laporan
+        $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_bulanan");
+        $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_tahunan");
+
     // Kembali ke halaman edit pesanan yang sama
     header('Location: edit-pesanan.php?id_pesanan=' . urlencode($idPesananLama));
     exit;
@@ -244,6 +248,10 @@ try {
     ]);
 
     $pdo->commit();
+
+    // untuk refres mv laporan
+        $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_bulanan");
+        $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_tahunan");
 
     header('Location: kelola-pesanan.php?berhasil=1');
     exit;
