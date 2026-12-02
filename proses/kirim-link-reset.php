@@ -37,7 +37,7 @@ try {
     $sqlUpdate = "UPDATE public.users
                   SET token_reset = :token,
                       batas_waktu_reset =
-                          CURRENT_TIMESTAMP + INTERVAL '30 minutes'
+                          CURRENT_TIMESTAMP + INTERVAL '3 minutes'
                   WHERE id_user = :id_user";
 
     $stmtUpdate = $pdo->prepare($sqlUpdate);
@@ -76,7 +76,7 @@ try {
             </p>
 
             <p>
-                Link ini hanya berlaku selama 30 menit.
+                Link ini hanya berlaku selama 3 menit.
             </p>
 
             <p>
@@ -92,7 +92,7 @@ try {
         "Halo {$user['nama_user']},\n\n" .
         "Gunakan link berikut untuk reset password:\n" .
         $linkReset . "\n\n" .
-        "Link berlaku selama 30 menit.";
+        "Link berlaku selama 3 menit.";
 
     if (!$mail->send()) {
         throw new RuntimeException(
