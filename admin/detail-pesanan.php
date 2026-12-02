@@ -50,7 +50,8 @@ if (isset($_POST['lanjut_proses'])){
     if ($posisi !== false && isset($urutan_status[$posisi + 1])){
         $status_baru = $urutan_status[$posisi + 1];
 
-        $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status, waktu_update_status = CURRENT_TIMESTAMP WHERE id_pesanan = :id_pesanan";
+        // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
+        $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan";
 
         $stmtUpdate = $pdo->prepare($sqlUpdate);
 

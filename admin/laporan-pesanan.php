@@ -2,9 +2,6 @@
 $page_title = "Laporan Pesanan";
 $active_page = "laporan-pesanan";
 
-include 'includes/header.php';
-include 'includes/sidebar.php';
-
 require_once __DIR__ . '/../includes/koneksi.php';
 
 // ==========================================
@@ -70,7 +67,7 @@ if ($tanggalMulai > $tanggalSampai) {
 // ==========================================
 
 $where = [
-    "p.tgl_masuk::date BETWEEN :mulai AND :sampai"
+    "tanggal_waktu::date BETWEEN :mulai AND :sampai"
 ];
 
 $params = [
@@ -79,20 +76,18 @@ $params = [
 ];
 
 if ($jenisPesanan !== 'Semua') {
-    $where[] = "p.jenis_pesanan = :jenis";
+    $where[] = "jenis_pesanan = :jenis";
     $params[':jenis'] = $jenisPesanan;
 }
 
 if ($status !== 'Semua') {
-    $where[] = "p.status_pesanan = :status";
+    $where[] = "status_pesanan = :status";
     $params[':status'] = $status;
 }
 
 if ($cari !== '') {
-    $where[] = "(
-        CAST(p.id_pesanan AS TEXT) ILIKE :cari
-        OR u.nama_user ILIKE :cari
-    )";
+    $where[] = "(CAST(id_pesanan AS TEXT) ILIKE :cari
+        OR nama_user ILIKE :cari)";
 
     $params[':cari'] = "%$cari%";
 }
@@ -103,56 +98,24 @@ $whereSQL = implode(' AND ', $where);
 // 3. QUERY DATA PESANAN
 // ==========================================
 
-$sqlDasar = "
-    FROM pesanan p
-    JOIN users u
-        ON p.id_user = u.id_user
-    LEFT JOIN LATERAL (
-        SELECT
-            STRING_AGG(
-                DISTINCT l.jenis_layanan,
-                ', '
-            ) AS nama_layanan
-        FROM detail_pesanan dp
-        JOIN layanan l
-            ON dp.id_layanan = l.id_layanan
-        WHERE dp.id_pesanan = p.id_pesanan
-    ) layanan ON TRUE
-    LEFT JOIN LATERAL (
-        SELECT
-            SUM(jml_bayar) AS total_dibayar,
-
-            (ARRAY_AGG(
-                status_pembayaran
-                ORDER BY tgl_pembayaran DESC NULLS LAST,
-                         id_pembayaran DESC
-            ))[1] AS status_pembayaran
-        FROM pembayaran
-        WHERE id_pesanan = p.id_pesanan
-    ) pb ON TRUE
+$sqlDasar = " 
+    FROM v_laporan_pesanan 
     WHERE $whereSQL
 ";
 
 $sqlData = "
     SELECT
-        p.id_pesanan,
-        p.tgl_masuk,
-        p.jenis_pesanan,
-        p.status_pesanan,
-        p.total_harga,
-        u.nama_user,
-        COALESCE(
-            layanan.nama_layanan,
-            '-'
-        ) AS nama_layanan,
-        COALESCE(
-            pb.status_pembayaran,
-            'Belum Lunas'
-        ) AS status_pembayaran
+        id_pesanan,
+        jenis_pesanan,
+        status_pesanan,
+        total_harga,
+        tanggal_waktu,
+        nama_user,
+        layanan,
+        pendapatan,
+        status_pembayaran
     $sqlDasar
-    ORDER BY
-        p.tgl_masuk DESC,
-        p.id_pesanan DESC
+    ORDER BY tanggal_waktu DESC, id_pesanan DESC
 ";
 
 // ==========================================
@@ -193,10 +156,10 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 
         fputcsv($output, [
             $row['id_pesanan'],
-            $row['tgl_masuk'],
+            $row['tanggal_waktu'],
             $row['nama_user'],
             $row['jenis_pesanan'],
-            $row['nama_layanan'],
+            $row['layanan'],
             $row['total_harga'],
             $row['status_pesanan'],
             $row['status_pembayaran']
@@ -210,36 +173,100 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 // ==========================================
 // 5. MENGAMBIL RINGKASAN STATISTIK
 // ==========================================
+$tglMulai = new DateTime($tanggalMulai);
+$tglSampai = new DateTime($tanggalSampai);
 
-$sqlRingkasan = "
-    SELECT
+$jumlahHari = $tglMulai->diff($tglSampai)->days + 1;
+$jumlahBulan = (($tglSampai->format('Y') - $tglMulai->format('Y')) * 12) +
+            ($tglSampai->format('n') - $tglMulai->format('n')) + 1;
 
-        COUNT(*) AS total_pesanan,
+if ($cari !== '') {
+    $sumberRingkasan = 'view';
+} elseif ($jumlahHari <= 7) {
+    $sumberRingkasan = 'view';
+} elseif ($jumlahBulan >= 12) {
+    $sumberRingkasan = 'tahunan';
+} else {
+    $sumberRingkasan = 'bulanan';
+}
 
-        COUNT(*) FILTER (
-            WHERE LOWER(p.status_pesanan)
-            IN ('selesai', 'diambil')
-        ) AS pesanan_selesai,
+if ($sumberRingkasan === 'view') {
+    $sqlRingkasan = "
+        SELECT COUNT(*) AS total_pesanan,
 
-        COUNT(*) FILTER (
-            WHERE LOWER(p.status_pesanan)
-            IN (
-                'dijemput',
-                'diproses',
-                'diantar',
-                'siap diambil',
-                'sedang diproses',
-                'siap diantar'
-            )
-        ) AS dalam_proses,
+            COUNT(*) FILTER (
+                WHERE LOWER(status_pesanan)
+                IN ('selesai', 'diambil')
+            ) AS pesanan_selesai,
 
-        COALESCE(
-            SUM(pb.total_dibayar),
-            0
-        ) AS total_pendapatan
+            COUNT(*) FILTER (
+                WHERE LOWER(status_pesanan)
+                IN (
+                    'dijemput',
+                    'diproses',
+                    'diantar',
+                    'siap diambil',
+                    'sedang diproses',
+                    'siap diantar'
+                )
+            ) AS dalam_proses,
 
-    $sqlDasar
-";
+            COALESCE(SUM(pendapatan), 0) AS total_pendapatan
+            $sqlDasar
+        ";
+
+    $paramsRingkasan = $params;
+} else {
+    // menentukan MV yg digugnakan
+    $namaMV = ($sumberRingkasan === 'tahunan') ? 'mv_laporan_tahunan' : 'mv_laporan_bulanan';
+
+    // filter tanggal
+    $whereMV = [
+        "tanggal BETWEEN :mulai AND :sampai"
+    ];
+
+    $paramsRingkasan = [
+        ':mulai' => $tanggalMulai,
+        ':sampai' => $tanggalSampai
+    ];
+
+    // Filter jenis pesanan
+    if ($jenisPesanan !== 'Semua') {
+        $whereMV[] = "jenis_pesanan = :jenis";
+        $paramsRingkasan[':jenis'] = $jenisPesanan;
+    }
+
+    // Filter status pesanan
+    if ($status !== 'Semua') {
+        $whereMV[] = "status_pesanan = :status";
+        $paramsRingkasan[':status'] = $status;
+    }
+    $whereMVSQL = implode(' AND ', $whereMV);
+
+    $sqlRingkasan = "
+        SELECT COALESCE(SUM(total_pesanan), 0) AS total_pesanan,
+
+            COALESCE(SUM(total_pesanan) FILTER (
+                WHERE LOWER(TRIM(status_pesanan)) IN ('selesai', 'diambil')
+                ), 0) as pesanan_selesai,
+            
+            COALESCE(SUM(total_pesanan) FILTER (
+                WHERE LOWER(TRIM(status_pesanan))
+                IN (
+                    'dijemput',
+                    'diproses',
+                    'diantar',
+                    'siap diambil',
+                    'sedang diproses',
+                    'siap diantar'
+                )
+            ), 0) AS dalam_proses,
+
+            COALESCE(SUM(total_pendapatan), 0) AS total_pendapatan
+            FROM $namaMV
+            WHERE $whereMVSQL
+        ";
+}
 
 $stmtRingkasan = $pdo->prepare($sqlRingkasan);
 $stmtRingkasan->execute($params);
@@ -319,6 +346,8 @@ function tanggalIndonesia($tanggal, $denganJam = false)
     return $hasil;
 }
 
+include 'includes/header.php';
+include 'includes/sidebar.php';
 
 // ==========================================
 // 9. URL PAGINATION
@@ -529,7 +558,7 @@ function urlHalaman($nomor)
                             <?php
                             $tanggalGrup = date(
                                 'Y-m-d',
-                                strtotime($p['tgl_masuk'])
+                                strtotime($p['tanggal_waktu'])
                             );
                             $statusClass = strtolower(
                                 preg_replace(
@@ -552,7 +581,7 @@ function urlHalaman($nomor)
                                 <tr class="baris-tanggal">
                                     <td colspan="9">
                                         <i data-lucide="calendar-days"></i>
-                                        <?= tanggalIndonesia($p['tgl_masuk']) ?>
+                                        <?= tanggalIndonesia($p['tanggal_waktu']) ?>
                                     </td>
                                 </tr>
 
@@ -566,7 +595,7 @@ function urlHalaman($nomor)
                             <tr>
                                 <td>
                                     <?= tanggalIndonesia(
-                                        $p['tgl_masuk'],
+                                        $p['tanggal_waktu'],
                                         true
                                     ) ?>
                                 </td>
@@ -580,7 +609,7 @@ function urlHalaman($nomor)
                                     <?= htmlspecialchars($p['jenis_pesanan']) ?>
                                 </td>
                                 <td>
-                                    <?= htmlspecialchars($p['nama_layanan']) ?>
+                                    <?= htmlspecialchars($p['layanan']) ?>
                                 </td>
                                 <td class="harga-laporan">
                                     Rp<?= number_format(
@@ -602,7 +631,7 @@ function urlHalaman($nomor)
                                 </td>
                                 <td>
                                     <a
-                                        href="detail-pesanan.php?id=<?= urlencode($p['id_pesanan']) ?>"
+                                        href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>"
                                         class="btn-detail-laporan"
                                     >
                                         <i data-lucide="eye"></i>

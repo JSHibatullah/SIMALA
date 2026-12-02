@@ -14,6 +14,7 @@ $active_page = "dashboard";
 include 'includes/header.php';
 include 'includes/sidebar.php';
 
+// CTE untuk menghitung jumlah pesanan berdasarkan status pesanannya
 $sqlDashboard = "WITH dashboard AS (
     SELECT COUNT(p.id_pesanan) AS total_pesanan, 
         COUNT(p.id_pesanan) FILTER (
@@ -35,6 +36,7 @@ $sqlDashboard = "WITH dashboard AS (
 $stmtDashboard = $pdo->query($sqlDashboard);
 $statistik = $stmtDashboard->fetch(PDO::FETCH_ASSOC);
 
+// CTE untuk menampilkan data pesanan 
 $sqlPesanan = "WITH data_pesanan AS (
     SELECT p.id_pesanan, u.nama_user, p.status_pesanan AS status, p.jenis_pesanan, p.tgl_masuk,
         STRING_AGG(DISTINCT l.jenis_layanan, ', ') AS layanan

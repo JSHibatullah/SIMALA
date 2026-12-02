@@ -79,6 +79,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmtTotal->execute([$id_pesanan, $id_pesanan]);
         $pdo->commit();
 
+        // untuk refres mv laporan
+        $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_bulanan");
+        $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_tahunan");
+
         header('Location: detail-pesanan.php?id_pesanan=' .urlencode($id_pesanan));
         exit;
     } catch (Exception $e) {
