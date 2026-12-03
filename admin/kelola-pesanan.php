@@ -2,6 +2,7 @@
 $page_title = "Kelola Pesanan";
 $active_page = "kelola-pesanan";
 
+// Menghubungkan ke database 
 require_once __DIR__ . '/../includes/koneksi.php';
 
 // Daftar status pesanan
@@ -48,6 +49,34 @@ $hasil = array_filter($pesanan, function ($p) use ($filter, $cari, $jenis) {
                 stripos($jenisLayanan, trim($cari)) !== false || stripos($jenisPesanan, trim($cari)) !== false);
     return $sesuaiStatus && $sesuaiJenis && $sesuaiCari;
 });
+
+// PAGINATION
+$batas = 10;
+
+// Menghitung jumlah data setelah filter dan pencarian
+$totalData = count($hasil);
+
+// Menghitung jumlah halaman
+$totalHalaman = (int) ceil($totalData / $batas);
+
+// Mengambil nomor halaman dari URL
+$halaman = isset($_GET['halaman']) ? (int) $_GET['halaman'] : 1;
+
+// Memastikan nomor halaman tidak kurang dari 1
+if ($halaman < 1) {
+    $halaman = 1;
+}
+
+// Memastikan halaman tidak melebihi jumlah halaman
+if ($totalHalaman > 0 && $halaman > $totalHalaman) {
+    $halaman = $totalHalaman;
+}
+
+// Menghitung posisi awal data
+$offset = ($halaman - 1) * $batas;
+
+// Mengambil maksimal 10 pesanan untuk ditampilkan
+$hasil = array_slice(array_values($hasil), $offset, $batas);
 
 // Memanggil header dan sidebar
 include 'includes/header.php';
@@ -131,13 +160,29 @@ include 'includes/sidebar.php';
                     </tr>
                 <?php endif; ?>
             </tbody>
-        </table>
-    </section>
-</main>
+            </table>
 
-<script>
-    lucide.createIcons();
-</script>
+            <!-- PAGINATION -->
+            <?php if ($totalHalaman > 1): ?>
+                <div class="pagination">
 
+                    <?php if ($halaman > 1): ?>
+                        <a href="?<?= http_build_query(['status' => $filter, 'cari' => $cari, 'halaman' => $halaman - 1]) ?>" class="page-link">&laquo; Sebelumnya</a>
+                    <?php endif; ?>
+
+                    <?php for ($i = 1; $i <= $totalHalaman; $i++): ?>
+                        <a href="?<?= http_build_query(['status' => $filter, 'cari' => $cari, 'halaman' => $i]) ?>"class="page-link <?= ($i == $halaman) ? 'active' : '' ?>"><?= $i ?></a>
+                    <?php endfor; ?>
+
+                    <?php if ($halaman < $totalHalaman): ?>
+                        <a href="?<?= http_build_query(['status' => $filter, 'cari' => $cari, 'halaman' => $halaman + 1]) ?>" class="page-link">Selanjutnya &raquo;</a>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+    </main>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>

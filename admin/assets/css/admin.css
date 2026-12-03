@@ -1,16 +1,16 @@
-*{
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body{
+body {
     font-family: 'Inter', sans-serif;
     background-color: #F3F7FA;
     color: #20262e;
 }
 
-a{
+a {
     text-decoration: none;
     color: inherit;
 }
@@ -29,7 +29,7 @@ a{
 }
 
 /* === topbar === */
-.topbar{
+.topbar {
     height: 72px;
     background-color: white;
     border-bottom: 1px solid #e9edf2;
@@ -42,7 +42,7 @@ a{
     z-index: 100;
 }
 
-.logo{
+.logo {
     font-family: 'LogoFont', cursive;
     font-size: 35px;
     font-weight: normal;
@@ -57,7 +57,7 @@ a{
 }
 
 /* ==== sidebar === */
-.sidebar{
+.sidebar {
     position: fixed;
     left: 0;
     top: 72px;
@@ -68,13 +68,13 @@ a{
     padding: 30px 18px;
 }
 
-.sidebar-menu{
+.sidebar-menu {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.sidebar-link{
+.sidebar-link {
     display: flex;
     align-items: center;
     padding: 12px 15px;
@@ -85,12 +85,12 @@ a{
     transition: 0.2s ease;
 }
 
-.sidebar-link:hover{
+.sidebar-link:hover {
     background-color: #C1D9EC;
     color: #153b56;
 }
 
-.sidebar-link.active{
+.sidebar-link.active {
     background-color: #C1D9EC;
     color: #153b56;
     font-weight: 800;
@@ -152,7 +152,7 @@ a{
 }
 
 .judul-halaman h1 {
-    color: #005374 ;
+    color: #005374;
     font-size: 23px;
     margin-bottom: 7px;
     font-weight: bold;
@@ -1017,7 +1017,7 @@ a{
     font-size: 38px;
     line-height: 1;
     transform: translateY(-5px);
-    color:#005374;
+    color: #005374;
 }
 
 .judul-dengan-panah h1 {
@@ -2133,7 +2133,8 @@ button.btn-edit-pelanggan:hover {
     margin: 0;
 }
 
-.tanggal-dashboard, .jam-dashboard {
+.tanggal-dashboard,
+.jam-dashboard {
     color: #71808D;
     font-size: 15px;
 }
@@ -2283,7 +2284,7 @@ button.btn-edit-pelanggan:hover {
     margin: 0;
 }
 
-.card-heading > a {
+.card-heading>a {
     color: #4289BD;
     font-size: 12px;
     font-weight: 700;
@@ -2291,7 +2292,7 @@ button.btn-edit-pelanggan:hover {
     white-space: nowrap;
 }
 
-.card-heading > a:hover {
+.card-heading>a:hover {
     color: #005374;
 }
 
@@ -2533,7 +2534,7 @@ button.btn-edit-pelanggan:hover {
         flex-wrap: wrap;
     }
 
-    .pendapatan-card > strong {
+    .pendapatan-card>strong {
         font-size: 22px;
     }
 }
@@ -2834,7 +2835,7 @@ button.btn-edit-pelanggan:hover {
     border-radius: 8px;
 }
 
-.form-cari-riwayat > i {
+.form-cari-riwayat>i {
     width: 18px;
     height: 18px;
     color: #4289BD;
@@ -2969,7 +2970,7 @@ button.btn-edit-pelanggan:hover {
     color: #7D5D16;
 }
 
-.status-dijemput{
+.status-dijemput {
     background: #9DC6F2;
     border: 1px solid #3882D1;
     color: #1E5188;
@@ -3139,6 +3140,7 @@ button.btn-edit-pelanggan:hover {
     display: block;
     flex-shrink: 0;
 }
+
 /* ==========================================
    RESPONSIVE
 ========================================== */
@@ -3668,7 +3670,38 @@ button.btn-edit-pelanggan:hover {
         flex-wrap: wrap;
     }
 
-    .pendapatan-card > strong {
+    .pendapatan-card>strong {
         font-size: 22px;
     }
+}
+
+/* PAGINATION KELOLA PESANAN */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 15px 0;
+}
+
+.pagination .page-link {
+    display: inline-block;
+    padding: 8px 13px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.pagination .page-link.active {
+    background-color: #4a90e2;
+    color: white;
+    border-color: #4a90e2;
+}
+
+.pagination .page-link:hover {
+    background-color: #e8f1fb;
 }
