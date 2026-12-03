@@ -602,21 +602,31 @@ a{
     background-color: #FCE2E2;
 }
 
-.halaman-tambah .btn-tambah-layanan {
-    width: calc(100% - 70px);
-    margin: 12px 35px 0;
-    padding: 11px;
-    border: 1px dashed #8BB9DE;
-    border-radius: 8px;
-    background-color: #E2F0FC;
-    color: #1F4C6D;
+.halaman-katalog .btn-tambah-layanan {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: auto;
+    margin: 0;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #4289BD;
+    color: white;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
 }
 
-.halaman-tambah .btn-tambah-layanan:hover {
-    background-color: #C1D9EC;
+.halaman-katalog .btn-tambah-layanan:hover {
+    background: #005374;
+}
+
+.halaman-katalog .btn-tambah-layanan span {
+    font-size: 18px;
 }
 
 /* Total pembayaran */
@@ -1945,6 +1955,153 @@ button.btn-edit-pelanggan:hover {
 
 .btn-pesan-layanan:hover {
     background: #005374;
+}
+
+/* KOTAK MODAL */
+.modal-layanan {
+    background: #ffffff;
+    width: 100%;
+    max-width: 485px;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+@keyframes modalMuncul {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADER */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #b8d2df;
+}
+
+.modal-header h2 {
+    font-size: 22px;
+    font-weight: 500;
+    color: #005374;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.modal-header p {
+    display: none;
+}
+
+.btn-tutup-modal {
+    border: none;
+    background: none;
+    font-size: 25px;
+    color: #64748b;
+    cursor: pointer;
+}
+
+/* FORM */
+.modal-layanan .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.modal-layanan .form-group label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #005374;
+}
+
+.modal-layanan .form-group input,
+.modal-layanan .form-group select {
+    width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #333333;
+    font-family: inherit;
+    font-size: 12px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.modal-layanan .form-group input:focus,
+.modal-layanan .form-group select:focus {
+    border-color: #4289BD;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.modal-footer .btn-batal {
+    padding: 12px 20px;
+    border: 1px solid #4289BD;
+    border-radius: 10px;
+    background: white;
+    color: #4289BD;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* TOMBOL SIMPAN */
+.modal-footer .btn-simpan {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #4289BD;
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.modal-footer .btn-hapus {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #dc3545;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.modal-footer .btn-hapus:hover {
+    background-color: #bb2d3b;
+}
+
+.modal-footer .btn-simpan:hover {
+    background: #005374;
+}
+
+.modal-footer .btn-batal:hover {
+    background: #edf5fa;
 }
 
 /* ==========================================
