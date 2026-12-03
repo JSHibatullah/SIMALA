@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) 
             . '?text='
             . urlencode($pesan);
 
-        header('Location: ' . $linkWhatsApp);
+        $_SESSION['linkWhatsApp'] = $linkWhatsApp;
         exit;
 
     } catch (PDOException $e) {
@@ -331,5 +331,19 @@ include __DIR__ . '/includes/sidebar.php';
 <script>
     lucide.createIcons();
 </script>
+
+<!-- membuka wa di tab baru -->
+<?php if (isset($_SESSION['linkWhatsApp'])) : ?>
+<script>
+    window.open(
+        <?= json_encode($_SESSION['linkWhatsApp']) ?>,
+        '_blank'
+    );
+</script>
+<?php
+unset($_SESSION['linkWhatsApp']);
+endif;
+?>
+
 </body>
 </html>

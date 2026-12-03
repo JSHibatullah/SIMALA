@@ -154,9 +154,9 @@ include __DIR__ . '/includes/sidebar.php';
                         </div>
 
                         <div class="edit-group">
-                            <label>Berat</label>
+                            <label>Berat/Satuan</label>
                             <input type="number" name="jumlah[]" class="edit-input berat"
-                                placeholder="Masukkan berat"
+                                placeholder="Masukkan berat/satuan"
                                 min="0.01" step="0.01" required>
                         </div>
 
@@ -207,12 +207,44 @@ include __DIR__ . '/includes/sidebar.php';
 
         <!-- Tombol aksi -->
         <section class="edit-buttons">
-            <a href="kelola-pesanan.php" class="edit-btn edit-cancel">Batal</a>
+             <a
+                href="detail-pesanan.php?id_pesanan=<?= urlencode($id_pesanan) ?>&from=<?= urlencode($_GET['from'] ?? 'kelola-pesanan.php') ?>"
+                class="edit-btn edit-cancel"
+            >
+                Batal
+            </a>
             <button type="submit" class="edit-btn edit-save">Simpan Perubahan</button>
         </section>
     </form>
 </main>
+
+<?php if (isset($_GET['wajib_isi_berat']) && $_GET['wajib_isi_berat'] == '1') : ?>
+<div class="modal-overlay aktif" id="modalWajibIsiBerat">
+    <div class="modal-konfirmasi">
+
+        <h3>Isi Berat Aktual Laundry</h3>
+        <p>
+            Pesanan telah masuk ke tahap Diproses.<br>
+            Silakan masukkan berat aktual laundry sebelum menyimpan perubahan.
+        </p>
+
+        <button
+            type="button"
+            class="btn-modal-mengerti"
+            onclick="document.getElementById('modalWajibIsiBerat').remove()"
+        >
+            Mengerti
+        </button>
+
+    </div>
+</div>
+
+<?php endif; ?>
+
 <script>
+//modal alert wajib isi berat sebelum diproses
+
+
 const tombolTambah = document.getElementById('tambahPesanan');
 const containerPesananBaru = document.getElementById('containerPesananBaru');
 

@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/koneksi.php';
 // Mengambil ID dari URL
 $id_pesanan = $_GET['id_pesanan'] ?? '';
 // Jika pesanan tidak ditemukan
+
 if (empty($id_pesanan)) {
     die("Pesanan tidak ditemukan.");
 }
@@ -14,7 +15,8 @@ $halamanKembali = $_GET['from'] ?? 'kelola-pesanan.php';
 
 $halamanYangDiizinkan = [
     'dashboard.php',
-    'kelola-pesanan.php'
+    'kelola-pesanan.php',
+    'laporan-pesanan.php'
 ];
 
 if (!in_array($halamanKembali, $halamanYangDiizinkan)) {
@@ -36,43 +38,6 @@ if (!$pesanan) {
     die("Data pesanan dengan ID $id_pesanan tidak ditemukan.");
 }
 
-//lanjut proses lewat button 
-if (isset($_POST['lanjut_proses'])){
-    $status_skrg = $pesanan['status_pesanan'];
-
-    if ($pesanan['jenis_pesanan'] === 'Antar-Jemput'){
-        $urutan_status = ['Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar'];
-    } else{
-        $urutan_status = ['Menunggu', 'Diproses', 'Selesai', 'Diambil'];
-    }
-    
-    $posisi = array_search($status_skrg, $urutan_status);
-    if ($posisi !== false && isset($urutan_status[$posisi + 1])){
-        $status_baru = $urutan_status[$posisi + 1];
-
-        // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
-        $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan";
-
-        $stmtUpdate = $pdo->prepare($sqlUpdate);
-
-        $stmtUpdate->execute([
-            'status' => $status_baru,
-            'id_pesanan' => $id_pesanan
-        ]);
-        
-        $halamanKembali = $_POST['from'] ?? 'kelola-pesanan.php';
-
-        header(
-            "Location: detail-pesanan.php?id_pesanan=" .
-            urlencode($id_pesanan) .
-            "&from=" .
-            urlencode($halamanKembali)
-        );
-        exit;
-    } else{
-        $pesan = "Pesanan sudah mencapai proses terakhir";
-    }
-}
 // Mengambil rincian layanan
 $sqlDetail = "SELECT l.jenis_layanan, l.harga_per_layanan, l.satuan, d.jumlah, d.subtotal
     FROM detail_pesanan d
@@ -86,7 +51,7 @@ $stmtDetail->execute(['id_pesanan' => $id_pesanan]);
 $detailLayanan = $stmtDetail->fetchAll();
 
 // Mengambil informasi pembayaran
-$sqlBayar = "SELECT p.id_pesanan, p.total_harga, pm.tgl_pembayaran as tanggal_bayar,  pm.metode_pembayaran
+$sqlBayar = "SELECT p.id_pesanan, p.total_harga, pm.tgl_pembayaran as tanggal_bayar,  pm.metode_pembayaran, pm.status_pembayaran
             FROM pesanan p
             LEFT JOIN pembayaran pm ON pm.id_pesanan = p.id_pesanan
             WHERE p.id_pesanan = :id_pesanan";
@@ -95,13 +60,106 @@ $stmtBayar = $pdo->prepare($sqlBayar);
 $stmtBayar->execute(['id_pesanan' => $id_pesanan]);
 $pembayaran = $stmtBayar->fetch();
 
+$pesan = '';
+
+//lanjut proses lewat button 
+if (isset($_POST['lanjut_proses'])){
+    $status_skrg = ucfirst(strtolower(trim($pesanan['status_pesanan'])));
+
+    if ($pesanan['jenis_pesanan'] === 'Antar-Jemput'){
+        $urutan_status = ['Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar'];
+    } else{
+        $urutan_status = ['Menunggu', 'Diproses', 'Selesai', 'Diambil'];
+    }
+    
+    $posisi = array_search($status_skrg, $urutan_status);
+    
+    if ($posisi !== false && isset($urutan_status[$posisi + 1])){
+        
+        $status_baru = $urutan_status[$posisi + 1];
+
+        $sudahLunas = ($pembayaran['status_pembayaran']??'') === 'Lunas';
+        if(in_array($status_baru, ['Diantar', 'Diambil']) && !$sudahLunas ){
+             $pesan = "Pesanan belum dapat diantar karena pembayaran belum lunas. Silakan konfirmasi pembayaran terlebih dahulu.";
+        } else{
+            try {
+                 // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
+                $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan";
+
+                $stmtUpdate = $pdo->prepare($sqlUpdate);
+
+                $stmtUpdate->execute([
+                    'status' => $status_baru,
+                    'id_pesanan' => $id_pesanan
+                ]);
+
+                $halamanKembali = $_POST['from'] ?? 'kelola-pesanan.php';
+
+                if($pesanan['jenis_pesanan'] === 'Antar-Jemput' && $status_skrg === 'Dijemput' && $status_baru === 'Diproses'){
+                    header(
+                        "Location: edit-pesanan.php?id_pesanan=" .
+                        urlencode($id_pesanan) .
+                        "&from=" . urlencode($halamanKembali) .
+                        "&wajib_isi_berat=1"
+                    );
+
+                    exit;
+                }
+
+                // Selain kondisi tersebut, kembali ke Detail Pesanan
+                header(
+                    "Location: detail-pesanan.php?id_pesanan=" .
+                    urlencode($id_pesanan) .
+                    "&from=" . urlencode($halamanKembali)
+                );
+                exit;
+
+            } catch (PDOException $e) {
+                $pesan = "Gagal memperbarui status pesanan: " .
+                         $e->getMessage();
+            }
+        }
+
+
+    } else{
+        $pesan = "Pesanan sudah mencapai proses terakhir";
+    }
+}
+
+//kirim notif wa
+$noHpWA = preg_replace('/\D/', '', $pesanan['no_hp'] ?? '');
+
+if (substr($noHpWA, 0, 1) === '0') {
+    $noHpWA = '62' . substr($noHpWA, 1);
+}
+
+$namaPelanggan = $pesanan['nama_user'];
+$sudahLunas = ($pembayaran['status_pembayaran']?? '') === 'Lunas';
+
+if ($sudahLunas){
+    $pesanWA = "Halo Kak {$namaPelanggan}, 
+    Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
+    Terima kasih!"; 
+
+} else{
+    $pesanWA = "Halo Kak {$namaPelanggan}, 
+    Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
+    Kalau boleh tahu untuk pembayaran, Kakak ingin menggunakan metode pembayaran apa ya, Kak?
+
+    1. Cash
+    2. Transfer Bank
+
+    Silakan informasikan metode pembayaran yang diinginkan. Terima kasih!";
+}
+
+$linkWA = "https://wa.me/{$noHpWA}?text=" . urlencode($pesanWA);
+
 include 'includes/header.php';
 include 'includes/sidebar.php';
 
 ?>
 
 <main class="main-content halaman-detail">
-
     <!-- Judul halaman -->
     <section class="judul-halaman">
         <div>
@@ -117,11 +175,6 @@ include 'includes/sidebar.php';
             </div>
             <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
-
-        <!-- <a href="edit-pesanan.php?id_pesanan=<?= urlencode($pesanan['id_pesanan']) ?>"
-           class="btn-edit-pesanan">
-            Edit Pesanan
-        </a> -->
     </section>
 
     <!-- Informasi pelanggan -->
@@ -149,11 +202,9 @@ include 'includes/sidebar.php';
 
     <!-- Bagian progress dan pembayaran -->
     <div class="detail-grid">
-
         <!-- Progress pesanan -->
         <section class="kartu-detail">
             <h3>Progress Pesanan</h3>
-
             <?php 
                 if ($pesanan['jenis_pesanan'] === 'Antar-Jemput'){
                     $tahapan = ['Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar'];
@@ -170,12 +221,17 @@ include 'includes/sidebar.php';
                 if ($progressAktif === false) {
                     $progressAktif = 0;
                 }
+
+                $sudahLunas = ($pembayaran['status_pembayaran'] ?? '') === 'Lunas';
+                $bolehLanjut = true;
+
+                if($status === 'Selesai' && !$sudahLunas){
+                    $bolehLanjut = false;
+                }
             ?>
             
             <div class="progress-pesanan">
-
                 <?php foreach ($tahapan as $index => $namaTahapan) : ?>
-
                     <div class="progress-item
                         <?= $index < $progressAktif ? 'selesai' : '' ?>
                         <?= $index === $progressAktif ? 'aktif' : '' ?>">
@@ -187,19 +243,42 @@ include 'includes/sidebar.php';
                         <span>
                             <?= htmlspecialchars($namaTahapan) ?>
                         </span>
-
                     </div>
-
                 <?php endforeach; ?>
-
             </div>
 
+            <?php if (!$bolehLanjut) : ?>
+            <button
+                type="button"
+                class="btn-lanjut-proses btn-disabled"
+                onclick="document.getElementById('modalPembayaranBelumLunas').classList.add('aktif')"
+            >
+                Lanjut Proses →
+            </button>
+
+            <?php else : ?>
             <form method="POST">
                  <input type="hidden" name="from" value="<?= htmlspecialchars($halamanKembali) ?>">
-                <button type="submit" name="lanjut_proses" class="btn-lanjut-proses">
+                <button
+                    type="submit"
+                    name="lanjut_proses"
+                    class="btn-lanjut-proses"
+                >
                     Lanjut Proses →
                 </button>
             </form>
+            <?php endif; ?>
+
+            <?php if ($status === 'Selesai') : ?>
+                <a href="<?= htmlspecialchars($linkWA) ?>"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-kirim-wa">
+                    <i data-lucide="message-circle"></i>
+                    Kirim Notifikasi WhatsApp
+                </a>
+            <?php endif; ?>
+
         </section>
 
         <!-- Pembayaran -->
@@ -313,6 +392,30 @@ include 'includes/sidebar.php';
         </section>
 
     </div>
+
+     <!-- MODAL ALERT PEMBAYARAN HRS LUNAS -->
+<div class="modal-overlay" id="modalPembayaranBelumLunas">
+    <div class="modal-konfirmasi">
+        <div class="ikon-peringatan">
+            <i data-lucide="alert-circle"></i>
+        </div>
+
+        <h3>Pembayaran Belum Lunas</h3>
+
+        <p>
+            Pesanan belum dapat dilanjutkan karena pembayaran belum lunas.<br>
+            Silakan kirimkan pesan konfirmasi pembayaran ke pelanggan terlebih dahulu.
+        </p>
+
+        <button
+            type="button"
+            class="btn-modal-mengerti"
+            onclick="document.getElementById('modalPembayaranBelumLunas').classList.remove('aktif')"
+        >
+            Mengerti
+        </button>
+    </div>
+</div>
 
     <!-- MODAL KELOLA PEMBAYARAN -->
 <div class="modal-overlay"

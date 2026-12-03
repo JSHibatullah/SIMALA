@@ -166,9 +166,9 @@ foreach ($pesanan as $p) {
 // DATA YANG DITAMPILKAN
 // ========================================
 
-$daftarMenunggu = array_slice($menunggu, 0, 4);
-$daftarDiproses = array_slice($diproses, 0, 4);
-$daftarAntarJemput = array_slice($antarJemput, 0, 4);
+$daftarMenunggu = array_slice($menunggu, 0, 5);
+$daftarDiproses = array_slice($diproses, 0, 5);
+$daftarAntarJemput = array_slice($antarJemput, 0, 5);
 $pesananTerbaru = array_slice($pesanan, 0, 5);
 
 ?>

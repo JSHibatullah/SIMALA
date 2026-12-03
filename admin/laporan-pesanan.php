@@ -1,8 +1,12 @@
 <?php
+use Dompdf\Dompdf;
+use Dompdf\Options;
+
 $page_title = "Laporan Pesanan";
 $active_page = "laporan-pesanan";
 
 require_once __DIR__ . '/../includes/koneksi.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 // ==========================================
 // 1. FILTER LAPORAN
@@ -150,23 +154,125 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
         'Total Harga',
         'Status Pesanan',
         'Status Pembayaran'
-    ], ';');
+    ], ';', '"', '');
 
     foreach ($dataExport as $row) {
-
         fputcsv($output, [
             $row['id_pesanan'],
             $row['tanggal_waktu'],
             $row['nama_user'],
             $row['jenis_pesanan'],
             $row['layanan'],
-            $row['total_harga'],
+            'Rp' . number_format((float)$row['total_harga'], 0, ',', '.'),
             $row['status_pesanan'],
             $row['status_pembayaran']
-        ], ';');
+        ], ';', '"', '');
     }
 
     fclose($output);
+    exit;
+}
+
+// ==========================================
+// export pdf
+// ==========================================
+
+if (isset($_GET['export']) && $_GET['export'] === 'pdf'){
+    $options = new \Dompdf\Options();
+    $options->set('isRemoteEnabled', true);
+
+    $dompdf = new \Dompdf\Dompdf($options);
+
+    // Ambil data transaksi sesuai filter
+    $stmtExport = $pdo->prepare($sqlData);
+    $stmtExport->execute($params);
+    $dataExport = $stmtExport->fetchAll(PDO::FETCH_ASSOC);
+
+    // HTML laporan PDF
+    $html = '
+    <html>
+    <head>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 11px;
+            }
+
+            h2 {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            th, td {
+                border: 1px solid #999;
+                padding: 7px;
+                text-align: left;
+            }
+
+            th {
+                background-color: #5687B5;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>LAPORAN PESANAN SI-MALA</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Pesanan</th>
+                    <th>Tanggal</th>
+                    <th>Nama Pelanggan</th>
+                    <th>Jenis Pesanan</th>
+                    <th>Layanan</th>
+                    <th>Total Harga</th>
+                    <th>Status Pesanan</th>
+                    <th>Status Pembayaran</th>
+                </tr>
+            </thead>
+            <tbody>';
+
+    // Data pesanan dimasukkan di sini
+    foreach ($dataExport as $row) {
+        $html .= '
+            <tr>
+                <td>' . htmlspecialchars($row['id_pesanan']) . '</td>
+                <td>' . htmlspecialchars($row['tanggal_waktu']) . '</td>
+                <td>' . htmlspecialchars($row['nama_user']) . '</td>
+                <td>' . htmlspecialchars($row['jenis_pesanan']) . '</td>
+                <td>' . htmlspecialchars($row['layanan']) . '</td>
+                <td>Rp ' . number_format($row['total_harga'], 0, ',', '.') . '</td>
+                <td>' . htmlspecialchars($row['status_pesanan']) . '</td>
+                <td>' . htmlspecialchars($row['status_pembayaran']) . '</td>
+            </tr>';
+    }
+
+    $html .= '
+            </tbody>
+        </table>
+    </body>
+    </html>';
+
+    $dompdf->loadHtml($html);
+    $dompdf->setPaper('A4', 'landscape');
+    $dompdf->render();
+
+    // Bersihkan output buffer sebelum mengirim PDF
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
+    $dompdf->stream(
+        'laporan-pesanan-' . date('Y-m-d') . '.pdf',
+        ['Attachment' => true]
+    );
+
     exit;
 }
 
@@ -269,7 +375,7 @@ if ($sumberRingkasan === 'view') {
 }
 
 $stmtRingkasan = $pdo->prepare($sqlRingkasan);
-$stmtRingkasan->execute($params);
+$stmtRingkasan->execute($paramsRingkasan);
 $ringkasan = $stmtRingkasan->fetch(PDO::FETCH_ASSOC);
 
 // ==========================================
@@ -360,6 +466,9 @@ function urlHalaman($nomor)
 
     return '?' . http_build_query($query);
 }
+
+// cek tombol Tampilkan Laporan sudah ditekan
+$laporanDitampilkan = isset($_GET['tampilkan']);
 ?>
 
 <main class="main-content halaman-laporan">
@@ -369,61 +478,6 @@ function urlHalaman($nomor)
             <p>
                 Rekap dan pantau seluruh transaksi laundry
             </p>
-        </div>
-    </section>
-
-    <!-- =====================================
-         KARTU RINGKASAN
-    ====================================== -->
-
-    <section class="laporan-statistik">
-        <div class="statistik-card">
-            <div class="statistik-icon icon-pesanan">
-                <i data-lucide="shopping-bag"></i>
-            </div>
-            <div>
-                <p>Total Pesanan</p>
-                <h2>
-                    <?= number_format($ringkasan['total_pesanan'], 0, ',', '.') ?>
-                </h2>
-            </div>
-        </div>
-
-        <div class="statistik-card">
-            <div class="statistik-icon icon-selesai">
-                <i data-lucide="check-circle"></i>
-            </div>
-            <div>
-                <p>Pesanan Selesai</p>
-                <h2>
-                    <?= number_format($ringkasan['pesanan_selesai'], 0, ',', '.') ?>
-                </h2>
-            </div>
-        </div>
-
-        <div class="statistik-card">
-            <div class="statistik-icon icon-proses">
-                <i data-lucide="clock"></i>
-            </div>
-            <div>
-                <p>Dalam Proses</p>
-                <h2>
-                    <?= number_format($ringkasan['dalam_proses'], 0, ',', '.') ?>
-                </h2>
-            </div>
-        </div>
-
-
-        <div class="statistik-card">
-            <div class="statistik-icon icon-pendapatan">
-                <i data-lucide="wallet"></i>
-            </div>
-            <div>
-                <p>Total Pendapatan</p>
-                <h2 class="angka-pendapatan">
-                    Rp<?= number_format($ringkasan['total_pendapatan'], 0, ',', '.') ?>
-                </h2>
-            </div>
         </div>
     </section>
 
@@ -493,14 +547,104 @@ function urlHalaman($nomor)
                 </select>
             </div>
 
-            <input type="hidden" name="cari"
-                   value="<?= htmlspecialchars($cari) ?>">
+            <input type="hidden" name="cari" value="<?= htmlspecialchars($cari) ?>">
+            <input type="hidden" name="tampilkan" value="1">
             <button type="submit" class="btn-tampilkan">
                 <i data-lucide="chart-no-axes-column"></i>
                 Tampilkan Laporan
             </button>
         </form>
     </section>
+
+    <!-- =====================================
+         KARTU RINGKASAN
+    ====================================== -->
+    
+
+    <?php if ($laporanDitampilkan): ?>
+
+    <div class="periode-ringkasan">
+        <i data-lucide="calendar-days"></i>
+
+        <span>
+            Periode Laporan:
+            <strong>
+                <?= tanggalIndonesia($tanggalMulai) ?>
+                -
+                <?= tanggalIndonesia($tanggalSampai) ?>
+            </strong>
+        </span>
+    </div>
+
+    <section class="laporan-statistik">
+        <div class="statistik-card">
+            <div class="statistik-icon icon-pesanan">
+                <i data-lucide="shopping-bag"></i>
+            </div>
+            <div>
+                <p>Total Pesanan</p>
+                <h2>
+                    <?= number_format($ringkasan['total_pesanan'], 0, ',', '.') ?>
+                </h2>
+            </div>
+        </div>
+
+        <div class="statistik-card">
+            <div class="statistik-icon icon-selesai">
+                <i data-lucide="check-circle"></i>
+            </div>
+            <div>
+                <p>Pesanan Selesai</p>
+                <h2>
+                    <?= number_format($ringkasan['pesanan_selesai'], 0, ',', '.') ?>
+                </h2>
+            </div>
+        </div>
+
+        <div class="statistik-card">
+            <div class="statistik-icon icon-proses">
+                <i data-lucide="clock"></i>
+            </div>
+            <div>
+                <p>Dalam Proses</p>
+                <h2>
+                    <?= number_format($ringkasan['dalam_proses'], 0, ',', '.') ?>
+                </h2>
+            </div>
+        </div>
+
+
+        <div class="statistik-card">
+            <div class="statistik-icon icon-pendapatan">
+                <i data-lucide="wallet"></i>
+            </div>
+            <div>
+                <p>Total Pendapatan</p>
+                <h2 class="angka-pendapatan">
+                    Rp<?= number_format($ringkasan['total_pendapatan'], 0, ',', '.') ?>
+                </h2>
+            </div>
+        </div>
+    </section>
+
+    
+    <div class="tombol-export">
+
+        <a href="?<?= http_build_query(array_merge($_GET, ['export' => 'pdf'])) ?>"
+        class="btn-export btn-pdf">
+            <i data-lucide="file-text"></i>
+            Export PDF
+        </a>
+
+        <a href="?<?= http_build_query(array_merge($_GET, ['export' => 'csv'])) ?>"
+        class="btn-export btn-csv">
+            <i data-lucide="file-spreadsheet"></i>
+            Export CSV
+        </a>
+
+    </div>
+
+    
 
     <!-- =====================================
          RIWAYAT TRANSAKSI
@@ -513,6 +657,8 @@ function urlHalaman($nomor)
             </div>
 
             <form method="GET" class="form-cari-riwayat">
+                <input type="hidden" name="tampilkan" value="1">
+
                 <input type="hidden" name="mulai"
                        value="<?= htmlspecialchars($tanggalMulai) ?>">
                 <input type="hidden" name="sampai"
@@ -522,12 +668,8 @@ function urlHalaman($nomor)
                 <input type="hidden" name="status"
                        value="<?= htmlspecialchars($status) ?>">
                 <i data-lucide="search"></i>
-                <input
-                    type="text"
-                    name="cari"
-                    placeholder="Cari nama pelanggan atau kode pesanan..."
-                    value="<?= htmlspecialchars($cari) ?>"
-                >
+                
+                <input type="text" name="cari" placeholder="Cari nama pelanggan atau kode pesanan..." value="<?= htmlspecialchars($cari) ?>">
                 <button type="submit">Cari</button>
             </form>
         </div>
@@ -537,7 +679,7 @@ function urlHalaman($nomor)
             <table class="tabel-riwayat">
                 <thead>
                     <tr>
-                        <th>Tanggal & Waktu</th>
+                        <!-- <th>Tanggal & Waktu</th> -->
                         <th>Kode Pesanan</th>
                         <th>Nama Pelanggan</th>
                         <th>Jenis Pesanan</th>
@@ -580,8 +722,12 @@ function urlHalaman($nomor)
                             <?php if ($tanggalGrup !== $tanggalTerakhir): ?>
                                 <tr class="baris-tanggal">
                                     <td colspan="9">
-                                        <i data-lucide="calendar-days"></i>
-                                        <?= tanggalIndonesia($p['tanggal_waktu']) ?>
+                                        <div class="tanggal-grup">
+                                            <i data-lucide="calendar-days"></i>
+                                            <span>
+                                                <?= tanggalIndonesia($p['tanggal_waktu']) ?>
+                                            </span>
+                                        </div>
                                     </td>
                                 </tr>
 
@@ -593,12 +739,12 @@ function urlHalaman($nomor)
 
                             <!-- DATA PESANAN -->
                             <tr>
-                                <td>
+                                <!-- <td>
                                     <?= tanggalIndonesia(
                                         $p['tanggal_waktu'],
                                         true
                                     ) ?>
-                                </td>
+                                </td> -->
                                 <td class="kode-laporan">
                                     #LD-<?= htmlspecialchars($p['id_pesanan']) ?>
                                 </td>
@@ -608,8 +754,10 @@ function urlHalaman($nomor)
                                 <td>
                                     <?= htmlspecialchars($p['jenis_pesanan']) ?>
                                 </td>
-                                <td>
-                                    <?= htmlspecialchars($p['layanan']) ?>
+                                <td class="kolom-layanan">
+                                    <span title="<?= htmlspecialchars($p['layanan']) ?>">
+                                        <?= htmlspecialchars($p['layanan']) ?>
+                                    </span>
                                 </td>
                                 <td class="harga-laporan">
                                     Rp<?= number_format(
@@ -631,11 +779,11 @@ function urlHalaman($nomor)
                                 </td>
                                 <td>
                                     <a
-                                        href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>"
+                                        href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=laporan-pesanan.php"
                                         class="btn-detail-laporan"
                                     >
-                                        <i data-lucide="eye"></i>
-                                        Detail
+                                        
+                                        Detail > 
                                     </a>
                                 </td>
                             </tr>
@@ -711,6 +859,8 @@ function urlHalaman($nomor)
             </div>
         </div>
     </section>
+
+    <?php endif ?>
 </main>
 <script>
     lucide.createIcons();
