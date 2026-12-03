@@ -91,6 +91,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) 
             . urlencode($pesan);
 
         $_SESSION['linkWhatsApp'] = $linkWhatsApp;
+        header("Location: data-pelanggan.php?berhasil=tambah");
+
         exit;
 
     } catch (PDOException $e) {
@@ -332,14 +334,47 @@ include __DIR__ . '/includes/sidebar.php';
     lucide.createIcons();
 </script>
 
-<!-- membuka wa di tab baru -->
 <?php if (isset($_SESSION['linkWhatsApp'])) : ?>
-<script>
-    window.open(
-        <?= json_encode($_SESSION['linkWhatsApp']) ?>,
-        '_blank'
-    );
-</script>
+
+<div class="modal-overlay aktif" id="modalBerhasilPelanggan">
+    <div class="modal-berhasil-pelanggan">
+
+        <div class="ikon-berhasil-pelanggan">
+            <i data-lucide="check-circle"></i>
+        </div>
+
+        <h2>Pelanggan Berhasil Ditambahkan!</h2>
+
+        <p>
+            Akun pelanggan berhasil dibuat.
+            Silakan kirim informasi email dan password sementara
+            kepada pelanggan melalui WhatsApp.
+        </p>
+
+        <div class="aksi-berhasil-pelanggan">
+
+            <a
+                href="<?= htmlspecialchars($_SESSION['linkWhatsApp'], ENT_QUOTES, 'UTF-8') ?>"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-wa-pelanggan"
+            >
+                <i data-lucide="message-circle"></i>
+                Kirim WhatsApp
+            </a>
+
+            <button
+                type="button"
+                class="btn-tutup-berhasil"
+                onclick="document.getElementById('modalBerhasilPelanggan').remove()"
+            >
+                Tutup
+            </button>
+
+        </div>
+    </div>
+</div>
+
 <?php
 unset($_SESSION['linkWhatsApp']);
 endif;

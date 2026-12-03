@@ -1808,6 +1808,109 @@ a {
     background: #005374;
 }
 
+/* ========================================
+   MODAL BERHASIL TAMBAH PELANGGAN
+======================================== */
+
+#modalBerhasilPelanggan {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+#modalBerhasilPelanggan .modal-berhasil-pelanggan {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    box-sizing: border-box;
+}
+
+#modalBerhasilPelanggan .ikon-berhasil-pelanggan {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #e8f5ed;
+    color: #27965b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#modalBerhasilPelanggan .ikon-berhasil-pelanggan i {
+    width: 34px;
+    height: 34px;
+}
+
+#modalBerhasilPelanggan h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #263f59;
+    margin: 0 0 12px;
+}
+
+#modalBerhasilPelanggan p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #64748b;
+    margin: 0 0 25px;
+}
+
+#modalBerhasilPelanggan .aksi-berhasil-pelanggan {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#modalBerhasilPelanggan .btn-wa-pelanggan {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 18px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: #29b65c;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#modalBerhasilPelanggan .btn-wa-pelanggan:hover {
+    background: #1b3045;
+}
+
+#modalBerhasilPelanggan .btn-tutup-berhasil {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 18px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#modalBerhasilPelanggan .btn-tutup-berhasil:hover {
+    background: #e2e8f0;
+}
+
 /* Kartu tabel */
 .kartu-tabel-pelanggan {
     width: 100%;
