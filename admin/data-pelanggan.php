@@ -1,17 +1,21 @@
 <?php
-session_start();
 
+// Memulai session
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Memeriksa login dan hak akses Admin
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
     header('Location: ../login.php');
     exit;
 }
 
+// Koneksi database
 require_once __DIR__ . '/../includes/koneksi.php';
 
 // ===== PROSES TAMBAH PELANGGAN =====
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) {
-
     $nama = trim($_POST['nama'] ?? '');
     $no_hp = trim($_POST['no_hp'] ?? '');
     $alamat = trim($_POST['alamat'] ?? '');
@@ -94,23 +98,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) 
     }
 }
 
-// === tampil data pelanggan ===== 
-
-
+// ===== TAMPIL DATA PELANGGAN =====
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Data Pelanggan";
 $active_page = "data-pelanggan";
 
+// Jumlah pelanggan per halaman
+$batas = 10;
+
+// Mengambil nomor halaman
+$halaman = isset($_GET['halaman']) ? (int) $_GET['halaman'] : 1;
+if ($halaman < 1) {
+    $halaman = 1;
+}
+
+// Menghitung seluruh pelanggan
+$sqlCount = "SELECT COUNT(*) FROM public.users WHERE role = 'Pelanggan'";
+$stmtCount = $pdo->prepare($sqlCount);
+$stmtCount->execute();
+$totalData = (int) $stmtCount->fetchColumn();
+
+// Menghitung jumlah halaman
+$totalHalaman = (int) ceil($totalData / $batas);
+
+// Memastikan halaman tidak melebihi jumlah halaman
+if ($totalHalaman > 0 && $halaman > $totalHalaman) {
+    $halaman = $totalHalaman;
+}
+
+// Menghitung posisi awal data
+$offset = ($halaman - 1) * $batas;
+
+// Mengambil data pelanggan sesuai halaman
 $sql = "SELECT id_user, nama_user, no_hp, email, alamat
         FROM public.users
         WHERE role = 'Pelanggan'
-        ORDER BY id_user ASC";
+        ORDER BY id_user ASC
+        LIMIT :batas OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
+$stmt->bindValue(':batas', $batas, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
-
 $pelanggan = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// Memanggil header dan sidebar
 include __DIR__ . '/includes/header.php';
 include __DIR__ . '/includes/sidebar.php';
 ?>
@@ -180,8 +212,28 @@ include __DIR__ . '/includes/sidebar.php';
                     <?php endif; ?>
                 </tbody>
             </table>
-            <p id="pesanKosong" class="pesan-kosong" style="display: none;">Data pelanggan tidak ditemukan.</p>
+        <p id="pesanKosong" class="pesan-kosong" style="display: none;">
+            Data pelanggan tidak ditemukan.
+        </p>
         </div>
+
+        <!-- PAGINATION -->
+        <?php if ($totalHalaman > 1): ?>
+            <div class="pagination">
+
+                <?php if ($halaman > 1): ?>
+                    <a href="?halaman=<?= $halaman - 1 ?>" class="page-link">&laquo; Sebelumnya</a>
+                <?php endif; ?>
+
+                <?php for ($i = 1; $i <= $totalHalaman; $i++): ?>
+                    <a href="?halaman=<?= $i ?>"class="page-link <?= ($i == $halaman) ? 'active' : '' ?>"><?= $i ?></a>
+                <?php endfor; ?>
+
+                <?php if ($halaman < $totalHalaman): ?>
+                    <a href="?halaman=<?= $halaman + 1 ?>" class="page-link">Selanjutnya &raquo;</a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </section>
 
     <!-- MODAL TAMBAH PELANGGAN -->
@@ -216,8 +268,6 @@ include __DIR__ . '/includes/sidebar.php';
                     <label for="emailPelanggan">Email <span>*</span></label>
                     <input type="email" id="emailPelanggan" name="email" placeholder="Masukkan email pelanggan..." required>
                 </div>
-
-    
 
                 <!-- Tombol -->
                 <div class="aksi-modal-pelanggan">
