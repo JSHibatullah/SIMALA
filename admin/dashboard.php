@@ -39,7 +39,7 @@ $statistik = $stmtDashboard->fetch(PDO::FETCH_ASSOC);
 // CTE untuk menampilkan data pesanan 
 $sqlPesanan = "WITH data_pesanan AS (
     SELECT p.id_pesanan, u.nama_user, p.status_pesanan AS status, p.jenis_pesanan, p.tgl_masuk,
-        STRING_AGG(DISTINCT l.jenis_layanan, ', ') AS layanan
+        STRING_AGG(DISTINCT l.jenis_layanan, ', ') AS layanan, p.alamat_antar_jemput AS alamat_jemput
     FROM users u
     LEFT JOIN pesanan p ON p.id_user = u.id_user
     LEFT JOIN detail_pesanan dp ON dp.id_pesanan = p.id_pesanan
@@ -419,6 +419,8 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
 
                                 <span>
                                     <?= htmlspecialchars($p['jenis_pesanan']) ?>
+                                     ·
+                                    <?= htmlspecialchars($p['alamat_jemput']) ?>
                                 </span>
 
                             </div>

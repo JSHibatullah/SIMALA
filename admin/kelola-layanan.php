@@ -140,7 +140,13 @@ include 'includes/sidebar.php';
                         <strong><?= number_format($data['harga_per_layanan'], 0, ',', '.') ?></strong>
                         <small>/<?= htmlspecialchars($data['satuan']) ?></small>
                     </p>
-                    <p class="estimasi-layanan">Estimasi Selesai:<?= htmlspecialchars((string) $data['estimasi_hari']) ?> hari</p>
+                    <p class="estimasi-layanan">Estimasi Selesai:
+                        <?php if ($data['jenis_layanan'] == 'Xpress 6 Jam' || $data['jenis_layanan'] == 'Xpress 12 Jam') {
+                            echo htmlspecialchars($data['estimasi_hari']) . ' jam';
+                        } else {
+                            echo htmlspecialchars($data['estimasi_hari']) . ' hari';
+                        } ?>
+                        </p>
                     <button
                         type="button" class="btn-pesan-layanan btn-edit-layanan"
                         data-id="<?= htmlspecialchars((string) $data['id_layanan']) ?>"

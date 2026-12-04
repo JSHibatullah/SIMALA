@@ -120,6 +120,7 @@ include 'includes/sidebar.php';
                     <th>Kode Pesanan</th>
                     <th>Nama Pelanggan</th>
                     <th>Tanggal Masuk</th>
+                    <th>Jenis Pesanan</th>
                     <th>Jenis Layanan</th>
                     <th>Status Pesanan</th>
                     <th>Detail</th>
@@ -144,6 +145,7 @@ include 'includes/sidebar.php';
                             <td class="kode-pesanan"> #<?= htmlspecialchars($kode) ?></td>
                             <td><?= htmlspecialchars($p['nama_pelanggan']) ?></td>
                             <td><?= htmlspecialchars($tanggal) ?></td>
+                            <td><?= htmlspecialchars($p['jenis_pesanan']) ?></td>
                             <td><?= htmlspecialchars($p['jenis_layanan']) ?></td>
                             <td>
                                 <span class="label-status <?= htmlspecialchars($classStatus) ?>"><?= htmlspecialchars($p['status_pesanan']) ?></span>

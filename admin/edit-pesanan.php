@@ -66,6 +66,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtUpdate->execute([$jumlah, $jumlah, $id, $id_pesanan]);
         }
 
+        $idLayananBaru = $_POST['id_layanan_baru'] ?? [];
+        $jumlahBaru = $_POST['jumlah_baru'] ?? [];
+
+        $stmtInsert = $pdo->prepare(
+            "INSERT INTO detail_pesanan (id_pesanan, id_layanan, jumlah, subtotal)
+            SELECT ?, id_layanan, ?, ? * harga_per_layanan
+            FROM layanan WHERE id_layanan = ?"
+        );
+
+        foreach ($idLayananBaru as $i => $id_layanan) {
+            if (empty($id_layanan)) {
+                continue;
+            }
+
+            $jumlah = (float) ($jumlahBaru[$i] ?? 0);
+            if ($jumlah <= 0) {
+                throw new Exception("Berat/jumlah harus lebih dari 0");
+            }
+
+            $stmtInsert->execute([$id_pesanan, $jumlah, $jumlah, $id_layanan]);
+            if ($stmtInsert->rowCount() === 0) {
+                throw new Exception("Layanan tidak ditemukan");
+            }
+        }
+
         // Perbarui total harga pesanan
         $stmtTotal = $pdo->prepare(
             "UPDATE pesanan
@@ -155,17 +180,15 @@ include __DIR__ . '/includes/sidebar.php';
 
                         <div class="edit-group">
                             <label>Berat/Satuan</label>
-                            <input type="number" name="jumlah[]" class="edit-input berat"
+                            <input type="number" name="jumlah[]" class="edit-input berat" value="<?= htmlspecialchars($item['berat'] ?? '') ?>"
                                 placeholder="Masukkan berat/satuan"
                                 min="0.01" step="0.01" required>
                         </div>
 
                         <div class="edit-group">
                             <label>Satuan</label>
-                            <select name="satuan[]" class="edit-input satuan">
-                                <option value="kg" <?= $item['satuan'] == 'kg' ? 'selected' : '' ?>>kg</option>
-                                <option value="pcs" <?= $item['satuan'] == 'pcs' ? 'selected' : '' ?>>pcs</option>
-                            </select>
+                            <input type="text" class="edit-input satuan" value="<?= htmlspecialchars($item['satuan']) ?>" readonly>
+                            <input type="hidden" name="satuan[]" value="<?= htmlspecialchars($item['satuan']) ?>">
                         </div>
 
                         <div class="edit-group">
@@ -262,7 +285,7 @@ tombolTambah.addEventListener('click', function () {
 
             <div class="edit-group">
                 <label>Jenis Layanan</label>
-                <select class="edit-input pilih-layanan">
+                <select name="id_layanan_baru[]" class="edit-input pilih-layanan" required>
                     <option value="">-- Pilih Layanan --</option>
 
                     <?php foreach ($daftarLayanan as $layanan): ?>
@@ -280,10 +303,11 @@ tombolTambah.addEventListener('click', function () {
             <div class="edit-group">
                 <label>Berat</label>
                 <input type="number"
+                        name="jumlah_baru[]"
                        class="edit-input berat"
                        placeholder="Masukkan berat"
                        min="0.01"
-                       step="0.01">
+                       step="0.01" required>
             </div>
 
             <div class="edit-group">

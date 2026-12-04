@@ -365,7 +365,7 @@ include 'includes/sidebar.php';
 
                 <div class="baris-info">
                     <span>Jadwal Jemput</span>
-                    <strong><?= htmlspecialchars($pesanan['tgl_selesai'] ?? '-') ?></strong>
+                    <strong><?= htmlspecialchars($pesanan['tgl_penjemputan'] ?? '-') ?></strong>
                 </div>
 
                 <div class="baris-info">
@@ -471,12 +471,6 @@ include 'includes/sidebar.php';
                         <input type="radio" name="metode_pembayaran"
                                value="Cash" checked>
                         <span>Cash</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="metode_pembayaran"
-                               value="QRIS">
-                        <span>QRIS</span>
                     </label>
 
                     <label>
