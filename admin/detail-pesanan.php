@@ -286,7 +286,7 @@ include 'includes/sidebar.php';
             <div class="judul-kartu">
                 <h3>Pembayaran</h3>
 
-                <span class="status-belum-lunas">
+                <span class="<?= strtolower($pembayaran['status_pembayaran'] ?? 'belum lunas') === 'lunas' ? 'status-lunas' : 'status-belum-lunas' ?>">
                     <?= htmlspecialchars($pembayaran['status_pembayaran'] ?? 'Belum Lunas') ?>
                 </span>
             </div>

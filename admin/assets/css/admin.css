@@ -299,7 +299,7 @@ a {
     padding: 17px 14px;
     border-bottom: 1px solid #E9EDF2;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .tabel-pesanan tbody tr:hover {
@@ -1480,6 +1480,15 @@ a {
     border-radius: 20px;
     background: #FFE1E1;
     color: #B42318;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.status-lunas {
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #D1FADF;
+    color: #027A48;
     font-size: 10px;
     white-space: nowrap;
 }
