@@ -95,7 +95,7 @@ try {
     // ======================================
 
     $tanggal_masuk = new DateTime();
-    $tanggal_estimasi = clone $tanggal_masuk;
+    $tanggal_estimasi = new DateTime($tanggal);
     $tanggal_estimasi->modify('+' . (int) $estimasi_hari . ' days');
     $tgl_masuk = $tanggal_masuk->format('Y-m-d H:i:s');
     $estimasi_selesai = $tanggal_estimasi->format('Y-m-d');

@@ -23,6 +23,7 @@ $query = "SELECT
             id_user,
             jenis_pesanan,
             tgl_masuk,
+            tgl_penjemputan,
             estimasi_selesai,
             alamat_antar_jemput,
             status_pesanan,
@@ -283,7 +284,7 @@ include 'includes/sidebar.php';
                     <span>Jadwal Jemput</span>
 
                     <strong>
-                        <?= $formatTanggal($pesanan['tgl_masuk']) ?>
+                        <?= $formatTanggal($pesanan['tgl_penjemputan']) ?>
                     </strong>
                 </div>
 
