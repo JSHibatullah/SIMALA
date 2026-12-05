@@ -11,6 +11,27 @@ $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Dashboard";
 $active_page = "dashboard";
 
+// Membaca status operasional laundry dari JSON
+$fileStatus = __DIR__ . '/../includes/status_buka.json';
+
+$statusLaundry = 'buka';
+
+if (file_exists($fileStatus)) {
+    $dataStatus = json_decode(
+        file_get_contents($fileStatus),
+        true
+    );
+
+    if (
+        isset($dataStatus['status']) &&
+        in_array($dataStatus['status'], ['buka', 'tutup'])
+    ) {
+        $statusLaundry = $dataStatus['status'];
+    }
+}
+
+$isLaundryBuka = ($statusLaundry === 'buka');
+
 include 'includes/header.php';
 include 'includes/sidebar.php';
 
@@ -49,10 +70,8 @@ $sqlPesanan = "WITH data_pesanan AS (
 
 $stmtPesanan = $pdo->query($sqlPesanan);
 $pesanan = $stmtPesanan->fetchAll(PDO::FETCH_ASSOC);
-// ========================================
-// FUNGSI BANTU
-// ========================================
 
+// FUNGSI BANTU
 function kodePesanan($id) {
     return 'LD-' . str_pad($id, 3, '0', STR_PAD_LEFT);
 }
@@ -103,9 +122,7 @@ function warnaStatus($status) {
 }
 
 
-// ========================================
 // MENGELOMPOKKAN PESANAN
-// ========================================
 
 $menunggu = [];
 $diproses = [];
@@ -161,10 +178,7 @@ foreach ($pesanan as $p) {
     }
 }
 
-
-// ========================================
 // DATA YANG DITAMPILKAN
-// ========================================
 
 $daftarMenunggu = array_slice($menunggu, 0, 5);
 $daftarDiproses = array_slice($diproses, 0, 5);
@@ -192,6 +206,50 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
             <i data-lucide="plus"></i>
             Tambah Pesanan
         </a>
+    </section>
+
+    <!-- STATUS BUKA-TUTUp LAUNDRY -->
+    <section class="status-operasional <?= $isLaundryBuka ? 'buka' : 'tutup' ?>">
+
+        <div class="status-info">
+            <div class="status-icon">
+                <i data-lucide="store"></i>
+            </div>
+
+            <div>
+                <h3>Status Operasional Laundry</h3>
+                <p>Atur apakah laundry sedang menerima pesanan.</p>
+            </div>
+        </div>
+
+        <div class="status-control">
+
+            <span class="status-badge <?= $isLaundryBuka ? 'buka' : 'tutup' ?>">
+                <span class="status-dot"></span>
+
+                <?= $isLaundryBuka
+                    ? 'Laundry Sedang Buka'
+                    : 'Laundry Sedang Tutup' ?>
+            </span>
+
+            <form action="update-status.php" method="POST">
+
+                <label class="switch">
+                    <input
+                        type="checkbox"
+                        name="status"
+                        value="buka"
+                        <?= $isLaundryBuka ? 'checked' : '' ?>
+                        onchange="this.form.submit()"
+                    >
+
+                    <span class="slider-switch"></span>
+                </label>
+
+            </form>
+
+        </div>
+
     </section>
 
 

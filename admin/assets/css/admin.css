@@ -137,6 +137,8 @@ a {
     height: 20px;
 }
 
+/* DASHBOARD */
+
 .main-content {
     margin-left: 230px;
     padding: 38px 24px;
@@ -163,7 +165,7 @@ a {
     font-size: 12px;
 }
 
-/* ==== tambah pesanan ==== */
+/* ==== button tambah pesanan ==== */
 .btn-tambah {
     display: inline-flex;
     align-items: center;
@@ -181,6 +183,159 @@ a {
 
 .btn-tambah:hover {
     background-color: #286B9E;
+}
+
+/* STATUS BUKA TUTUP */
+.status-operasional {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    gap: 20px;
+}
+
+.status-operasional.buka {
+    background: #EAF8F0;
+    border: 1px solid #A7E3BF;
+}
+
+.status-operasional.tutup {
+    background: #FFF0F0;
+    border: 1px solid #F5B8B8;
+}
+
+.status-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.status-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ICON STATUS OPERASIONAL */
+.status-operasional.buka .status-icon {
+    background: #D2F1DF;
+    color: #168A4B;
+}
+
+.status-operasional.tutup .status-icon {
+    background: #FFDCDC;
+    color: #D64545;
+}
+
+.status-info h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #254b70;
+    margin: 0 0 5px;
+}
+
+.status-info p {
+    font-size: 12px;
+    color: #7b8794;
+    margin: 0;
+}
+
+.status-control {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding-left: 25px;
+    border-left: 1px solid #e5eaf0;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-badge.buka {
+    background: #dcf5e9;
+    color: #16834d;
+}
+
+.status-badge.tutup {
+    background: #fee8e8;
+    color: #d43d3d;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.status-badge.buka .status-dot {
+    background: #19b66b;
+}
+
+.status-badge.tutup .status-dot {
+    background: #e34b4b;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 27px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider-switch {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 30px;
+    transition: 0.3s;
+}
+
+.slider-switch::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    left: 4px;
+    bottom: 4px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.switch input:checked + .slider-switch {
+    background: #16a765;
+}
+
+.switch input:checked + .slider-switch::before {
+    transform: translateX(21px);
+}
+
+.switch input:focus-visible + .slider-switch {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
 }
 
 /* ==== kartu pesanan ==== */
