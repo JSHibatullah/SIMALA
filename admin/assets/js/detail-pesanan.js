@@ -65,16 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
         if (konfirmasi) {
-            alert(
-                'Data pembayaran berhasil divalidasi!\n' +
-                'Metode: ' + metode + '\n' +
-                'Jumlah: Rp' + jumlah.toLocaleString('id-ID') +
-                '\n\nIni masih simulasi dan belum disimpan ke database.'
-            );
-
-            modal.classList.remove('aktif');
-            form.reset();
-            pesan.textContent = '';
+            HTMLFormElement.prototype.submit.call(form);
         }
     });
 });

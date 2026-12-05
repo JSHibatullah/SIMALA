@@ -33,7 +33,7 @@ function tambahBarisLayanan(jumlah = 1, idLayanan = '') {
 
         <td>
             <div class="input-jumlah">
-                <input type="number" class="jumlah-layanan" min="1" step="1" value="${jumlah}" required>
+                <input type="number" class="jumlah-layanan" min="0.01" step="0.01" value="0.00" required>
                 <span class="satuan-layanan">-</span>
             </div>
         </td>
@@ -50,13 +50,38 @@ function tambahBarisLayanan(jumlah = 1, idLayanan = '') {
     `;
     daftarLayanan.appendChild(baris);
     const selectLayanan = baris.querySelector('.pilih-layanan');
+    const inputJumlah = baris.querySelector('.jumlah-layanan');
 
     if (idLayanan) {
         selectLayanan.value = String(idLayanan);
     }
 
-    selectLayanan.addEventListener('change', hitungTotal);
-    baris.querySelector('.jumlah-layanan').addEventListener('input', hitungTotal);
+    function aturSatuan() {
+        const info = dataLayanan.find(function (layanan) {
+            return String(layanan.id_layanan) === String(selectLayanan.value);
+        });
+
+        if (info) {
+            if (info.satuan.toLowerCase() === 'pcs') {
+                inputJumlah.min = '1';
+                inputJumlah.step = '1';
+                inputJumlah.value = '0';
+            } else {
+                inputJumlah.min = '0.01';
+                inputJumlah.step = '0.01';
+                inputJumlah.value = '0.00';
+            }
+        } else {
+            inputJumlah.value = '0.00';
+            inputJumlah.min = '0.01';
+            inputJumlah.step = '0.01';
+        }
+
+        hitungTotal();
+    }
+    
+    selectLayanan.addEventListener('change', aturSatuan);
+    inputJumlah.addEventListener('input', hitungTotal);
     baris.querySelector('.btn-hapus-layanan').addEventListener('click', function () {
             if (daftarLayanan.rows.length === 1) {
                 alert('Minimal harus ada satu layanan.');
@@ -66,6 +91,7 @@ function tambahBarisLayanan(jumlah = 1, idLayanan = '') {
             hitungTotal();
         });
     hitungTotal();
+    aturSatuan();
 }
 
 function hitungTotal() {
@@ -94,13 +120,42 @@ document.getElementById('btnTambahLayanan')
         tambahBarisLayanan();
     });
 
-document.querySelectorAll('input[name="waktu_bayar"]')
-    .forEach(function (radio) {
-        radio.addEventListener('change', function () {
-            const metode = document.getElementById('metodePembayaran');
-            metode.classList.toggle('metode-nonaktif', this.value === 'nanti');
-        });
+const pilihanWaktuBayar = document.querySelectorAll('input[name="waktu_bayar"]');
+const pilihanMetodeBayar = document.querySelectorAll('input[name="metode_bayar"]');
+function aturMetodePembayaran() {
+    const waktuBayar = document.querySelector(
+        'input[name="waktu_bayar"]:checked'
+    )?.value;
+
+    const metode = document.getElementById('metodePembayaran');
+    const bayarNanti = waktuBayar === 'nanti';
+    metode.classList.toggle('metode-nonaktif', bayarNanti);
+
+    pilihanMetodeBayar.forEach(function (radio) {
+        radio.disabled = bayarNanti;
     });
+
+    if (bayarNanti) {
+        pilihanMetodeBayar.forEach(function (radio) {
+            radio.checked = false;
+        });
+    } else {
+        const metodeTerpilih = document.querySelector(
+            'input[name="metode_bayar"]:checked'
+        );
+
+        if (!metodeTerpilih) {
+            document.querySelector('input[name="metode_bayar"][value="Cash"]').checked = true;
+        }
+    }
+}
+
+pilihanWaktuBayar.forEach(function (radio) {
+    radio.addEventListener('change', aturMetodePembayaran);
+});
+
+// jalankan saat pertama kali dibuka
+aturMetodePembayaran();
 
 document.getElementById('formTambahPesanan')
     .addEventListener('submit', function (event) {
@@ -149,8 +204,13 @@ document.getElementById('formTambahPesanan')
             'input[name="metode_bayar"]:checked'
         );
 
-        if (!waktuBayar || !metodeBayar) {
-            alert('Silakan lengkapi pilihan pembayaran.');
+        if (!waktuBayar) {
+            alert('Silakan pilih waktu pembayaran.');
+            return;
+        }
+
+        if (waktuBayar.value === 'sekarang' && !metodeBayar) {
+            alert('Silakan pilih metode pembayaran.');
             return;
         }
 

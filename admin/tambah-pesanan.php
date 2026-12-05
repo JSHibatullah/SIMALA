@@ -108,7 +108,10 @@ include 'includes/sidebar.php';
                             <tbody id="daftarLayanan"></tbody>
                         </table>
                     </div>
-                    <button type="button" id="btnTambahLayanan" class="btn-tambah-layanan">+ Tambah Layanan</button>
+                    <button type="button" id="btnTambahLayanan" class="edit-add">
+                        <span>+</span>
+                        Tambah Layanan
+                    </button>
                 </div>
 
                 <hr class="garis-form">
@@ -134,11 +137,7 @@ include 'includes/sidebar.php';
                     <div class="metode-pembayaran" id="metodePembayaran">
                         <p>Metode Pembayaran</p>
                         <label>
-                            <input type="radio" name="metode_bayar" value="Tunai" checked>Tunai
-                        </label>
-
-                        <label>
-                            <input type="radio" name="metode_bayar" value="QRIS">QRIS
+                            <input type="radio" name="metode_bayar" value="Cash" checked>Cash
                         </label>
 
                         <label>

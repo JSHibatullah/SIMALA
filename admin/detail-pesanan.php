@@ -51,7 +51,8 @@ $stmtDetail->execute(['id_pesanan' => $id_pesanan]);
 $detailLayanan = $stmtDetail->fetchAll();
 
 // Mengambil informasi pembayaran
-$sqlBayar = "SELECT p.id_pesanan, p.total_harga, pm.tgl_pembayaran as tanggal_bayar,  pm.metode_pembayaran, pm.status_pembayaran
+$sqlBayar = "SELECT p.id_pesanan, p.total_harga, pm.tgl_pembayaran as tanggal_bayar,  
+            pm.metode_pembayaran, pm.status_pembayaran, pm.jml_bayar
             FROM pesanan p
             LEFT JOIN pembayaran pm ON pm.id_pesanan = p.id_pesanan
             WHERE p.id_pesanan = :id_pesanan";
@@ -61,6 +62,71 @@ $stmtBayar->execute(['id_pesanan' => $id_pesanan]);
 $pembayaran = $stmtBayar->fetch();
 
 $pesan = '';
+
+// Simpan pembayaran
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['metode_pembayaran'], $_POST['jml_dibayar'])) {
+    $metode = $_POST['metode_pembayaran'] ?? '';
+    $jml_bayar = $_POST['jml_dibayar'] ?? '';
+
+    try {
+        $metodeValid = ['Cash', 'Transfer Bank'];
+        if (!in_array($metode, $metodeValid, true)) {
+            throw new Exception("Metode pembayaran tidak valid");
+        }
+
+        if (!is_numeric($jml_bayar) || (float) $jml_bayar <= 0) {
+            throw new Exception("Jumlah pembayaran harus lebih dari ");
+        }
+
+        $totalTagihan = (float) $pembayaran['total_harga'];
+        $jumlahBayar = (float) $jml_bayar;
+
+        $stmtCek = $pdo->prepare("SELECT id_pembayaran, status_pembayaran 
+                            FROM pembayaran WHERE id_pesanan = :id_pesanan");
+        $stmtCek->execute(['id_pesanan' => $id_pesanan]);
+        $pembayaranLama = $stmtCek->fetch(PDO::FETCH_ASSOC);
+
+        if ($pembayaranLama && $pembayaranLama['status_pembayaran'] === 'Lunas') {
+            throw new Exception("Pembayaran sudah lunas");
+        }
+
+        if ($pembayaranLama) {
+            // Jika pesanan belum lunas, konfirmasi menjadi lunas
+            $sqlUpdate = "UPDATE pembayaran 
+                SET metode_pembayaran = :metode_pembayaran,
+                    status_pembayaran = 'Lunas', 
+                    tgl_pembayaran = CURRENT_TIMESTAMP,
+                    jml_bayar = :jml_bayar
+                WHERE id_pesanan = :id_pesanan";
+            $stmtUpdate = $pdo->prepare($sqlUpdate);
+            $stmtUpdate->execute([
+                'metode_pembayaran' => $metode,
+                'jml_bayar' => $jumlahBayar,
+                'id_pesanan' => $id_pesanan]);
+            
+            header("Location: detail-pesanan.php?id_pesanan=" . urlencode($id_pesanan) . "&from=" . urldecode($halamanKembali));
+            exit;
+        } else {
+            $sqlInsert = "INSERT INTO pembayaran (
+                id_pesanan, metode_pembayaran, status_pembayaran,
+                tgl_pembayaran, jml_bayar
+                ) VALUES (
+                    :id_pesanan, :metode_pembayaran, 'Lunas',
+                    CURRENT_TIMESTAMP, :jml_dibayar)";
+            $stmtInsert = $pdo->prepare($sqlInsert);
+            $stmtInsert->execute([
+                'id_pesanan' => $id_pesanan,
+                'metode_pembayaran' => $metode,
+                'jml_dibayar' => $jml_bayar
+            ]);
+
+            header("Location: detail-pesanan.php?id_pesanan=" . urlencode($id_pesanan) . "&from=" . urldecode($halamanKembali));
+            exit;
+        }
+    } catch (Exception $e) {
+        $pesan = "Gagal memperbarui pembayaran: " . $e->getMessage();
+    }
+}
 
 //lanjut proses lewat button 
 if (isset($_POST['lanjut_proses'])){
@@ -75,7 +141,6 @@ if (isset($_POST['lanjut_proses'])){
     $posisi = array_search($status_skrg, $urutan_status);
     
     if ($posisi !== false && isset($urutan_status[$posisi + 1])){
-        
         $status_baru = $urutan_status[$posisi + 1];
 
         $sudahLunas = ($pembayaran['status_pembayaran']??'') === 'Lunas';
@@ -85,9 +150,7 @@ if (isset($_POST['lanjut_proses'])){
             try {
                  // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
                 $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan";
-
                 $stmtUpdate = $pdo->prepare($sqlUpdate);
-
                 $stmtUpdate->execute([
                     'status' => $status_baru,
                     'id_pesanan' => $id_pesanan
@@ -102,7 +165,6 @@ if (isset($_POST['lanjut_proses'])){
                         "&from=" . urlencode($halamanKembali) .
                         "&wajib_isi_berat=1"
                     );
-
                     exit;
                 }
 
@@ -195,7 +257,8 @@ include 'includes/sidebar.php';
             <p>
                 <?= htmlspecialchars($pesanan['jenis_pesanan']) ?>
                 <span>•</span>
-                <?= htmlspecialchars($pesanan['tgl_masuk']) ?>
+                <?= !empty($pesanan['tgl_masuk'])
+                    ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-' ?>
             </p>
         </div>
     </section>
@@ -300,17 +363,28 @@ include 'includes/sidebar.php';
 
             <div class="baris-info">
                 <span>Tanggal Bayar</span>
-                <strong><?= htmlspecialchars($pembayaran['tanggal_bayar'] ?? '-') ?></strong>
+                <strong><?= !empty($pembayaran['tanggal_bayar'])
+                            ? date('Y-m-d H.i', strtotime($pembayaran['tanggal_bayar'])) : '-'?>
+                </strong>
             </div>
 
             <div class="baris-info">
                 <span>Metode Pembayaran</span>
-                <strong><?= htmlspecialchars($pembayaran['metode_pembayaran'] ?? '-') ?></strong>
+                <strong><?= ($pembayaran['status_pembayaran'] ?? '') === 'Lunas'
+                            ? htmlspecialchars($pembayaran['metode_pembayaran'] ?? '-')
+                            : '-' ?>
+                </strong>
             </div>
 
-            <button type="button" class="btn-kelola-pembayaran" id="bukaModalPembayaran">
-                Kelola Pembayaran
-            </button>
+            <?php if (!$sudahLunas): ?>
+                <button type="button" class="btn-kelola-pembayaran" id="bukaModalPembayaran">
+                    Kelola Pembayaran
+                </button>
+            <?php else: ?>
+                <button type="button" class="btn-kelola-pembayaran" disabled>
+                    Pembayaran Sudah Lunas
+                </button>
+            <?php endif; ?>
         </section>
 
         <!-- Rincian layanan -->
@@ -325,7 +399,9 @@ include 'includes/sidebar.php';
                         </strong>
 
                         <span>
-                            <?= htmlspecialchars($layanan['jumlah']) ?>
+                            <?= $layanan['satuan'] === 'pcs'
+                                ? number_format((float) $layanan['jumlah'], 0, '.', '')
+                                : number_format((float) $layanan['jumlah'], 2, '.', '') ?>
                             <?= htmlspecialchars($layanan['satuan']) ?> x Rp
                             <?= number_format((float)$layanan['harga_per_layanan'], 0, ',', '.') ?>
                         </span>
@@ -379,7 +455,8 @@ include 'includes/sidebar.php';
 
                 <div class="baris-info">
                     <span>Tanggal Masuk</span>
-                    <strong><?= htmlspecialchars($pesanan['tgl_masuk']) ?></strong>
+                    <strong><?= !empty($pesanan['tgl_masuk'])
+                                ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-'  ?></strong>
                 </div>
 
                 <div class="baris-info">
@@ -429,14 +506,13 @@ include 'includes/sidebar.php';
             <h2>Kelola Pembayaran</h2>
         </div>
 
-        <form id="formPembayaran">
+        <form id="formPembayaran" method="POST">
 
             <!-- Ringkasan pesanan -->
             <div class="ringkasan-pembayaran">
                 <h4>Rincian Pesanan</h4>
 
                 <div class="ringkasan-grid">
-
                     <div>
                         <span>Kode Pesanan</span>
                         <strong>
@@ -494,7 +570,7 @@ include 'includes/sidebar.php';
                     <input
                         type="number"
                         id="jumlahDibayar"
-                        name="jumlah_dibayar"
+                        name="jml_dibayar"
                         min="1"
                         max="<?= (int) $pesanan['total_harga'] ?>"
                         value="<?= (int) $pesanan['total_harga'] ?>"

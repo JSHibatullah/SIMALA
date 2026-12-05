@@ -36,6 +36,14 @@ if (!$pesanan) {
     die("Pesanan tidak ditemukan");
 }
 
+$stmtCekBayar = $pdo->prepare("SELECT status_pembayaran FROM pembayaran WHERE id_pesanan = :id_pesanna");
+$stmtCekBayar->execute(['id_pesanna' => $id_pesanan]);
+$statusPembayaran = $stmtCekBayar->fetchColumn();
+
+if ($statusPembayaran === 'Lunas') {
+    die("Pesanan sudah lunas, tidak bisa menambahkan pesanan");
+}
+
 $nama_user = $pesanan[0]['nama_user'];
 $total_pesanan = 0;
 foreach ($pesanan as $item) {
@@ -81,8 +89,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $jumlah = (float) ($jumlahBaru[$i] ?? 0);
+            $satuanItem = $_POST['satuan'][$i] ?? '';
             if ($jumlah <= 0) {
                 throw new Exception("Berat/jumlah harus lebih dari 0");
+            }
+
+            if ($satuanItem === 'pcs' && $jumlah != (int)$jumlah) {
+                throw new Exception("Jumlah layanan pcs harus berupa bilangan bulat");
             }
 
             $stmtInsert->execute([$id_pesanan, $jumlah, $jumlah, $id_layanan]);
@@ -180,9 +193,13 @@ include __DIR__ . '/includes/sidebar.php';
 
                         <div class="edit-group">
                             <label>Berat/Satuan</label>
-                            <input type="number" name="jumlah[]" class="edit-input berat" value="<?= htmlspecialchars($item['berat'] ?? '') ?>"
+                            <input type="number" name="jumlah[]" class="edit-input berat" 
+                                value="<?= htmlspecialchars($item['satuan'] === 'pcs'  
+                                    ? number_format((float)$item['berat'], 0, '.', '') 
+                                    : number_format((float)$item['berat'], 2, '.', '')) ?>"
                                 placeholder="Masukkan berat/satuan"
-                                min="0.01" step="0.01" required>
+                                min="<?= $item['satuan'] === 'pcs' ? '1' : '0.01' ?>" 
+                                step="<?= $item['satuan'] === 'pcs' ? '1' : '0.01' ?>" required>
                         </div>
 
                         <div class="edit-group">
@@ -301,13 +318,15 @@ tombolTambah.addEventListener('click', function () {
             </div>
 
             <div class="edit-group">
-                <label>Berat</label>
+                <label>Berat/Jumlah</label>
                 <input type="number"
                         name="jumlah_baru[]"
                        class="edit-input berat"
                        placeholder="Masukkan berat"
                        min="0.01"
-                       step="0.01" required>
+                       step="0.01" 
+                       value="0.00"
+                       required>
             </div>
 
             <div class="edit-group">
@@ -351,6 +370,19 @@ document.addEventListener('change', function (event) {
 
     const harga = parseFloat(option.dataset.harga) || 0;
     const satuan = option.dataset.satuan || '';
+    const inputJumlah = section.querySelector('[name="jumlah_baru[]"]');
+
+    if (satuan.toLowerCase() === 'pcs') {
+        inputJumlah.min = '1';
+        inputJumlah.step = '1';
+        inputJumlah.value = '0';
+        inputJumlah.placeholder = 'Masukkan jumlah pcs';
+    } else {
+        inputJumlah.min = '0.01';
+        inputJumlah.step = '0.01';
+        inputJumlah.value = '0.00';
+        inputJumlah.placeholder = 'Masukkan berat';
+    }
 
     section.querySelector('.satuan-layanan').value = satuan;
 

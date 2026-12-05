@@ -149,10 +149,11 @@ try {
         $jumlah = $item['jumlah'] ?? 0;
 
         if (!filter_var($idLayanan, FILTER_VALIDATE_INT) ||
-            !filter_var($jumlah, FILTER_VALIDATE_INT) ||
-            $jumlah < 1) {
+            !filter_var($jumlah) ||
+            $jumlah <= 0) {
             throw new Exception('Data layanan atau jumlah tidak valid.');
         }
+        $jumlah = (float) $jumlah;
 
         $sql = "SELECT harga_per_layanan, estimasi_hari
                 FROM layanan
@@ -188,7 +189,7 @@ try {
             (id_user, jenis_pesanan, tgl_masuk, estimasi_selesai,
              alamat_antar_jemput, status_pesanan, waktu_update_status, total_harga)
             VALUES
-            (:id_user, :jenis_pesanan, :tgl_masuk, :estimasi_selesai,
+            (:id_user, :jenis_pesanan, CURRENT_TIMESTAMP, :estimasi_selesai,
              :alamat, :status_pesanan, CURRENT_TIMESTAMP, :total_harga)
             RETURNING id_pesanan";
 
@@ -197,7 +198,6 @@ try {
     $stmt->execute([
         'id_user' => $idUser,
         'jenis_pesanan' => $jenisPesanan,
-        'tgl_masuk' => $tanggalMasuk,
         'estimasi_selesai' => $tanggalEstimasi,
         'alamat' => $alamat,
         'status_pesanan' => 'Menunggu',
@@ -225,28 +225,26 @@ try {
     if ($waktuBayar == 'sekarang') {
         $statusPembayaran = 'Lunas';
         $jumlahBayar = $totalHarga;
-        $tanggalPembayaran = date('Y-m-d');
+        $sql = "INSERT INTO pembayaran
+            (id_pesanan, metode_pembayaran, status_pembayaran, tgl_pembayaran, jml_bayar)
+            VALUES
+            (:id_pesanan, :metode_pembayaran, :status_pembayaran, CURRENT_TIMESTAMP, :jml_bayar)";
     } else {
         $statusPembayaran = 'Belum Lunas';
         $jumlahBayar = 0;
-        $tanggalPembayaran = null;
-    }
-
-    $sql = "INSERT INTO pembayaran
+        $sql = "INSERT INTO pembayaran
             (id_pesanan, metode_pembayaran, status_pembayaran, tgl_pembayaran, jml_bayar)
             VALUES
-            (:id_pesanan, :metode_pembayaran, :status_pembayaran, :tgl_pembayaran, :jml_bayar)";
+            (:id_pesanan, :metode_pembayaran, :status_pembayaran, NULL, :jml_bayar)";
+    }
 
     $stmt = $pdo->prepare($sql);
-
     $stmt->execute([
         'id_pesanan' => $idPesanan,
         'metode_pembayaran' => $metodeBayar,
         'status_pembayaran' => $statusPembayaran,
-        'tgl_pembayaran' => $tanggalPembayaran,
         'jml_bayar' => $jumlahBayar
     ]);
-
     $pdo->commit();
 
     // untuk refres mv laporan
