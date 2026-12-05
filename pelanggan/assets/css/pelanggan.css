@@ -377,6 +377,177 @@ a{
     text-decoration: underline;
 }
 
+/* buka/tutup laundry */
+
+.banner-status-laundry {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    margin-top: 20px;
+    margin-bottom: 25px;
+    border: 1px solid;
+}
+
+/* KONDISI BUKA */
+.banner-status-laundry.buka {
+    background: #EAF8F0;
+    border-color: #A7E3BF;
+}
+
+/* KONDISI TUTUP */
+.banner-status-laundry.tutup {
+    background: #FFF0F0;
+    border-color: #F5B8B8;
+}
+
+/* ICON */
+.banner-status-icon {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.banner-status-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.banner-status-laundry.buka .banner-status-icon {
+    background: #D2F1DF;
+    color: #168A4B;
+}
+
+.banner-status-laundry.tutup .banner-status-icon {
+    background: #FFDCDC;
+    color: #D64545;
+}
+
+/* GARIS PEMISAH */
+.banner-status-divider {
+    width: 2px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.banner-status-laundry.buka .banner-status-divider {
+    background: #A7E3BF;
+}
+
+.banner-status-laundry.tutup .banner-status-divider {
+    background: #F5B8B8;
+}
+
+/* INFORMASI */
+.banner-status-info {
+    flex: 1;
+}
+
+.banner-status-info h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.banner-status-info p {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.banner-status-laundry.buka .banner-status-info h3 {
+    color: #167B45;
+}
+
+.banner-status-laundry.buka .banner-status-info p {
+    color: #56846A;
+}
+
+.banner-status-laundry.tutup .banner-status-info h3 {
+    color: #C33333;
+}
+
+.banner-status-laundry.tutup .banner-status-info p {
+    color: #986666;
+}
+
+/* BADGE STATUS */
+.banner-status-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.banner-status-laundry.buka .banner-status-badge {
+    background: #D2F1DF;
+    color: #168A4B;
+}
+
+.banner-status-laundry.tutup .banner-status-badge {
+    background: #FFDCDC;
+    color: #D64545;
+}
+
+/* TITIK STATUS */
+.status-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.banner-status-laundry.buka .status-indicator {
+    background: #168A4B;
+}
+
+.banner-status-laundry.tutup .status-indicator {
+    background: #D64545;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .banner-status-laundry {
+        gap: 10px;
+        padding: 15px;
+        flex-wrap: wrap;
+    }
+
+    .banner-status-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+    }
+
+    .banner-status-divider {
+        height: 40px;
+    }
+
+    .banner-status-info h3 {
+        font-size: 13px;
+    }
+
+    .banner-status-info p {
+        font-size: 11px;
+    }
+
+    .banner-status-badge {
+        margin-left: auto;
+        padding: 7px 12px;
+        font-size: 11px;
+    }
+}
+
+
 .order-card{
     background-color: #fff;
 
@@ -478,54 +649,54 @@ a{
     min-width: 0;
 }
 
+/* =========================================
+   STEP CIRCLE DASHBOARD
+========================================= */
+
+/* BULATAN DEFAULT */
+/* BULATAN PROGRESS */
 .step-circle {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
 
     border-radius: 50%;
+    background: #e5e7eb;
+    border: 4px solid #ffffff;
+    box-shadow: 0 0 0 2px #e5e7eb;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    background: #f1f3f5;
-    color: #a0a8b0;
-
     margin-bottom: 10px;
 }
 
+/* TITIK PUTIH */
+.step-circle span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+/* ICON CHECK */
 .step-circle svg {
     width: 17px;
     height: 17px;
-    stroke-width: 2.5;
+    color: #ffffff;
 }
 
-.progress-step span {
-    font-size: 13px;
-    color: #8a969f;
-    line-height: 1.4;
-}
-
+/* TAHAPAN SELESAI */
 .progress-step.completed .step-circle {
-    background: #97cbf6;
-    color: white;
+    background: #65b5f5;
+    box-shadow: 0 0 0 2px #65b5f5;
 }
 
-.progress-step.completed span {
-    color: #1F4C6D;
-    font-weight: 600;
-}
-
+/* TAHAPAN AKTIF */
 .progress-step.current .step-circle {
-    background: #e8f3fb;
-    color: #1772BD;
-    box-shadow: 0 0 3px 2px #1772BD;
-}
-
-.progress-step.current span {
-    color: #1F4C6D;
-    font-weight: 600;
+    background: #367fb5;
+    box-shadow: 0 0 0 2px #a8d1ef;
 }
 
 
@@ -898,6 +1069,109 @@ a{
         0 0 0 2px rgba(67, 136, 189, 0.12);
 }
 
+/* ============================= */
+/* AUTOCOMPLETE ALAMAT */
+/* ============================= */
+
+.autocomplete-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.autocomplete-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Dropdown hasil pencarian */
+.hasil-alamat {
+    display: none;
+    position: absolute;
+    /* top: calc(100% + 5px); */
+    left: 0;
+    width: 100%;
+    max-height: 260px;
+    overflow-y: auto;
+
+    background-color: #ffffff;
+    border: 1px solid #dce3ea;
+    border-radius: 10px;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.10);
+
+    z-index: 999;
+}
+
+/* Setiap pilihan alamat */
+.item-alamat {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 12px 15px;
+    cursor: pointer;
+
+    border-bottom: 1px solid #f0f2f5;
+    transition: background-color 0.2s ease;
+}
+
+.item-alamat:last-child {
+    border-bottom: none;
+}
+
+.item-alamat:hover {
+    background-color: #f2f7fc;
+}
+
+/* Ikon lokasi */
+.item-alamat .ikon-lokasi {
+    color: #5793c5;
+    font-size: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Informasi alamat */
+.info-alamat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nama-alamat {
+    color: #263445;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.detail-alamat-saran {
+    color: #7b8794;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Pesan loading / tidak ditemukan */
+.pesan-alamat {
+    padding: 14px 15px;
+    color: #7b8794;
+    font-size: 13px;
+}
+
+/* Scrollbar dropdown */
+.hasil-alamat::-webkit-scrollbar {
+    width: 6px;
+}
+
+.hasil-alamat::-webkit-scrollbar-thumb {
+    background-color: #cbd5df;
+    border-radius: 10px;
+}
+
+.hasil-alamat::-webkit-scrollbar-track {
+    background-color: #f8fafc;
+}
+
 /* TEXTAREA DETAIL ALAMAT */
 
 .form-section textarea {
@@ -962,6 +1236,36 @@ a{
 .schedule-grid input[type="date"]:focus {
     outline: none;
     border-color: #438fca;
+}
+
+/* TANGGAL DAN JAM PENJEMPUTAN */
+.tanggal-jam-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+}
+
+.tanggal-jam-wrapper .form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tanggal-jam-wrapper .form-group label {
+    margin-bottom: 8px;
+}
+
+.tanggal-jam-wrapper .form-group input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .tanggal-jam-wrapper {
+        grid-template-columns: 1fr;
+    }
 }
 
 
@@ -1209,12 +1513,16 @@ a{
     margin: 35px 0 15px;
 }
 
+/* GARIS TIMELINE */
 .progress-timeline::before {
     content: "";
     position: absolute;
     top: 14px;
-    left: 0;
-    right: 0;
+
+    /* Garis mulai dan berakhir di tengah bulatan */
+    left: 10%;
+    right: 10%;
+
     height: 4px;
     background: #d6d3d1;
     border-radius: 10px;

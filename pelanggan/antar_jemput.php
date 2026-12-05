@@ -134,78 +134,84 @@ include 'includes/sidebar.php';
         </section>
 
 
+        
         <!-- ALAMAT -->
         <section class="form-section">
 
-            <h2>
-                Alamat Pengantaran & Penjemputan
-            </h2>
-
+            <h2>Alamat Pengantaran & Penjemputan</h2>
             <div class="form-divider"></div>
 
-            <label for="alamat">
-                Alamat
-            </label>
+            <label for="alamat">Alamat</label>
+            <div class="autocomplete-wrapper">
+                <input
+                    type="text"
+                    id="alamat"
+                    name="alamat"
+                    placeholder="Cari nama jalan atau lokasi..."
+                    autocomplete="off"
+                    required
+                >
 
-            <input
-                type="text"
-                id="alamat"
-                name="alamat"
-                placeholder="Masukkan alamat lengkap"
-                required
-            >
+                <div id="hasil_alamat" class="hasil-alamat"></div>
+            </div>
 
             <label for="detail_alamat">
                 Detail Alamat
             </label>
 
-            <textarea id="detail_alamat" name="detail_alamat"
+            <textarea
+                id="detail_alamat"
+                name="detail_alamat"
                 placeholder="Tambahkan detail alamat untuk mempermudah kurir"
-                rows="3"></textarea>
+                rows="3"
+            ></textarea>
+
         </section>
 
+        <!-- JADWAL PENJEMPUTAN-->
+       <section class="form-section">
 
-        <!-- JADWAL -->
-        <section class="form-section">
-
-            <h2>
-                Pilih Tanggal Penjemputan
-            </h2>
-
+            <h2>Pilih Jadwal Penjemputan</h2>
             <div class="form-divider"></div>
+            <div class="tanggal-jam-wrapper">
 
+                <!-- TANGGAL -->
+                <div class="form-group">
+                    <label for="tanggal">Tanggal</label>
+                    <input
+                        type="date"
+                        id="tanggal"
+                        name="tanggal"
+                        min="<?= date('Y-m-d') ?>"
+                        required
+                    >
+                </div>
 
-            <label for="tanggal">
-                Tanggal
-            </label>
-
-            <input
-                type="date"
-                id="tanggal"
-                name="tanggal"
-                min="<?= date('Y-m-d') ?>"
-                required
-            >
-
+                <!-- JAM -->
+                <div class="form-group">
+                    <label for="jam">Jam Penjemputan</label>
+                    <input
+                        type="time"
+                        id="jam"
+                        name="jam"
+                        required
+                    >
+                </div>
+            </div>
         </section>
 
 
-        <button
-            type="submit"
-            class="confirm-order-button"
-        >
+        <button type="submit" class="confirm-order-button">
             Konfirmasi Pesanan
         </button>
-
     </form>
-
 </main>
 
 <script src="assets/js/pelanggan.js"></script>
 
-<script>
-    lucide.createIcons();
-</script>
+<script>lucide.createIcons();</script>
+
+<script src="assets/js/autocomplete-alamat.js"></script>
 
 </body>
 </html>

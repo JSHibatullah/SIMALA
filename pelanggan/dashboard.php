@@ -19,6 +19,27 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute(['id_user' => $id_user]);
 $semua_pesanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+$fileStatus = __DIR__ . '/../includes/status_buka.json';
+
+$statusLaundry = 'buka';
+
+if (file_exists($fileStatus)) {
+
+    $dataStatus = json_decode(
+        file_get_contents($fileStatus),
+        true
+    );
+
+    if (
+        isset($dataStatus['status']) &&
+        in_array($dataStatus['status'], ['buka', 'tutup'])
+    ) {
+        $statusLaundry = $dataStatus['status'];
+    }
+}
+
+$isLaundryBuka = ($statusLaundry === 'buka');
+
 $pesanan_berjalan = [];
 $pesanan_sebelumnya = [];
 
@@ -65,11 +86,37 @@ include 'includes/sidebar.php';
         </div>
     </section>
 
+
+<!-- status buka laundry-->
+    <div class="banner-status-laundry <?= $isLaundryBuka ? 'buka' : 'tutup' ?>">
+        <div class="banner-status-icon">
+            <i data-lucide="store"></i>
+        </div>
+        <div class="banner-status-divider"></div>
+        <div class="banner-status-info">
+
+            <?php if ($isLaundryBuka): ?>
+                <h3>Klin-Klin Laundry Buka</h3>
+                <p>Kami sedang menerima pesanan laundry.</p>
+
+            <?php else: ?>
+                <h3>Klin-Klin Laundry Tutup</h3>
+                <p>Mohon maaf, saat ini kami tutup.</p>
+            <?php endif; ?>
+
+        </div>
+        <div class="banner-status-badge">
+            <span class="status-indicator"></span>
+            <?= $isLaundryBuka ? 'BUKA' : 'TUTUP' ?>
+        </div>
+    </div>
+
+
 <!-- pesanan berjalan -->
     <section class="dashboard-section">
         <div class="section-header">
             <h2>Pesanan yang sedang berjalan</h2>
-            <a href="pesanan.php">Lihat semua -></a>
+            <!-- <a href="pesanan.php">Lihat semua -></a> -->
 
         </div>
 
@@ -175,11 +222,11 @@ include 'includes/sidebar.php';
 
                         <div class="step-circle">
                             <?php if ($nomor < $tahap): ?>
-                                <i data-lucide="circle-check"></i>
+                               <i data-lucide="check"></i>
                             <?php elseif ($nomor === $tahap): ?>
-                                <i data-lucide="loader-circle"></i>
+                                <span></span>
                             <?php else: ?>
-                                <i data-lucide="circle"></i>
+                                <span></span>
                             <?php endif; ?>
                         </div>
 

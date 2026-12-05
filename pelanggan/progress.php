@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/cek-ganti-password.php';
+date_default_timezone_set('Asia/Jakarta');
 
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -71,7 +72,10 @@ $formatTanggal = function ($tanggal) {
         return '-';
     }
 
-    return date('d M Y, H.i', strtotime($tanggal));
+    $waktu = new DateTime($tanggal);
+    $waktu->setTimezone(new DateTimeZone('Asia/Jakarta'));
+
+    return $waktu->format('d M Y, H.i');
 };
 
 // Format rupiah
@@ -167,9 +171,7 @@ include 'includes/sidebar.php';
             </h2>
 
             <div class="progress-timeline">
-
                 <?php foreach ($steps as $index => $step): ?>
-
                     <?php
                     $step_class = '';
 
@@ -181,7 +183,6 @@ include 'includes/sidebar.php';
                     ?>
 
                     <div class="progress-step <?= $step_class ?>">
-
                         <div class="progress-circle">
                             <?php if ($index < $active_step): ?>
                                 <i data-lucide="check"></i>
@@ -194,13 +195,10 @@ include 'includes/sidebar.php';
 
                         <?php if ($index === $active_step): ?>
                             <small><?= htmlspecialchars($waktu_status)?></small>
-                       
                         <?php endif; ?>
 
                     </div>
-
                 <?php endforeach; ?>
-
             </div>
 
             <div class="detail-current-status">
@@ -219,13 +217,9 @@ include 'includes/sidebar.php';
             </div>
 
             <div class="detail-service-list">
-
                 <?php if (count($detail_layanan) > 0): ?>
-
                     <?php foreach ($detail_layanan as $item): ?>
-
                         <div class="detail-service-item">
-
                             <div class="detail-service-info">
                                 <h3>
                                     <?= htmlspecialchars($item['jenis_layanan']) ?>
@@ -242,17 +236,11 @@ include 'includes/sidebar.php';
                             <strong>
                                 <?= $formatRupiah($item['subtotal']) ?>
                             </strong>
-
                         </div>
-
                     <?php endforeach; ?>
-
                 <?php else: ?>
-
                     <p>Belum ada rincian layanan.</p>
-
                 <?php endif; ?>
-
             </div>
 
             <div class="detail-total">
@@ -261,20 +249,15 @@ include 'includes/sidebar.php';
                     <?= $formatRupiah($pesanan['total_harga']) ?>
                 </strong>
             </div>
-
         </section>
 
 
         <!-- INFORMASI PENGANTARAN -->
         <section class="detail-card">
-
             <h2>Informasi Pengantaran</h2>
-
             <div class="detail-info-list">
-
                 <div class="detail-info-item">
                     <span>Alamat</span>
-
                     <strong>
                         <?= htmlspecialchars($pesanan['alamat_antar_jemput'] ?: '-') ?>
                     </strong>
@@ -282,7 +265,6 @@ include 'includes/sidebar.php';
 
                 <div class="detail-info-item">
                     <span>Jadwal Jemput</span>
-
                     <strong>
                         <?= $formatTanggal($pesanan['tgl_penjemputan']) ?>
                     </strong>
@@ -290,14 +272,11 @@ include 'includes/sidebar.php';
 
                 <div class="detail-info-item">
                     <span>Estimasi Selesai</span>
-
                     <strong>
                         <?= $formatTanggal($pesanan['estimasi_selesai']) ?>
                     </strong>
                 </div>
-
             </div>
-
         </section>
 
     </div>
