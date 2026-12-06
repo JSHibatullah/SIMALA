@@ -69,3 +69,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+// MODAL PESANAN SUDAH LUNAS
+const btnKelolaPesanan = document.getElementById('btnKelolaPesanan');
+const modalPembayaranLunas = document.getElementById('modalPembayaranLunas');
+const btnMengertiLunas = document.getElementById('btnMengertiLunas');
+
+if (btnKelolaPesanan && modalPembayaranLunas) {
+    btnKelolaPesanan.addEventListener('click', function () {
+        modalPembayaranLunas.classList.add('aktif');
+    });
+}
+
+if (btnMengertiLunas && modalPembayaranLunas) {
+    btnMengertiLunas.addEventListener('click', function () {
+        modalPembayaranLunas.classList.remove('aktif');
+    });
+}

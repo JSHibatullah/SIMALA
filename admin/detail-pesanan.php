@@ -61,6 +61,9 @@ $stmtBayar = $pdo->prepare($sqlBayar);
 $stmtBayar->execute(['id_pesanan' => $id_pesanan]);
 $pembayaran = $stmtBayar->fetch();
 
+// Cek status pembayaran
+$pesananSudahLunas = ($pembayaran['status_pembayaran'] === 'Lunas');
+
 $pesan = '';
 
 // Simpan pembayaran
@@ -199,19 +202,19 @@ $namaPelanggan = $pesanan['nama_user'];
 $sudahLunas = ($pembayaran['status_pembayaran']?? '') === 'Lunas';
 
 if ($sudahLunas){
-    $pesanWA = "Halo Kak {$namaPelanggan}, 
-    Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
-    Terima kasih!"; 
+$pesanWA = "Halo Kak {$namaPelanggan}, 
+Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
+Terima kasih!"; 
 
 } else{
-    $pesanWA = "Halo Kak {$namaPelanggan}, 
-    Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
-    Kalau boleh tahu untuk pembayaran, Kakak ingin menggunakan metode pembayaran apa ya, Kak?
+$pesanWA = "Halo Kak {$namaPelanggan}, 
+Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
+Kalau boleh tahu untuk pembayaran, Kakak ingin menggunakan metode pembayaran apa ya, Kak?
 
     1. Cash
     2. Transfer Bank
 
-    Silakan informasikan metode pembayaran yang diinginkan. Terima kasih!";
+Silakan informasikan metode pembayaran yang diinginkan. Terima kasih!";
 }
 
 $linkWA = "https://wa.me/{$noHpWA}?text=" . urlencode($pesanWA);
@@ -300,7 +303,13 @@ include 'includes/sidebar.php';
                         <?= $index === $progressAktif ? 'aktif' : '' ?>">
 
                         <div class="progress-lingkaran">
-                            <?= $index < $progressAktif ? '✓' : '' ?>
+                            <?php if ($index < $progressAktif): ?>
+                                <i data-lucide="check"></i>
+                            <?php elseif ($index === $progressAktif): ?>
+                                <span></span>
+                            <?php else: ?>
+                                <span></span>
+                            <?php endif; ?>
                         </div>
 
                         <span>
@@ -421,10 +430,16 @@ include 'includes/sidebar.php';
                 </strong>
             </div>
 
-            <a href="edit-pesanan.php?id_pesanan=<?= urlencode($pesanan['id_pesanan']) ?>"
+            <?php if ($pesananSudahLunas) : ?>
+                <button type="button" id="btnKelolaPesanan" class="btn-kelola-pembayaran">
+                    Kelola Rincian Pesanan
+                </button>
+            <?php else : ?>
+                <a href="edit-pesanan.php?id_pesanan=<?= $id_pesanan ?>"
                 class="btn-kelola-pembayaran">
-                Kelola Rincian Pesanan
-            </a>
+                    Kelola Rincian Pesanan
+                </a>
+            <?php endif; ?>
         </section>
 
         <!-- Informasi berdasarkan jenis pesanan -->
@@ -441,7 +456,11 @@ include 'includes/sidebar.php';
 
                 <div class="baris-info">
                     <span>Jadwal Jemput</span>
-                    <strong><?= htmlspecialchars($pesanan['tgl_penjemputan'] ?? '-') ?></strong>
+                    <strong>
+                        <?= !empty($pesanan['tgl_penjemputan'])
+                            ? date('Y-m-d H.i', strtotime($pesanan['tgl_penjemputan']))
+                            : '-' ?>
+                    </strong>
                 </div>
 
                 <div class="baris-info">
@@ -465,140 +484,162 @@ include 'includes/sidebar.php';
                 </div>
 
             <?php endif; ?>
-
         </section>
 
     </div>
+    
+    <!-- MODAL PESANAN SUDAH LUNAS -->
+    <?php if ($pesananSudahLunas) : ?>
+        <div class="modal-overlay" id="modalPembayaranLunas">
+            <div class="modal-konfirmasi">
+                <div class="ikon-peringatan">
+                    <i data-lucide="alert-circle"></i>
+                </div>
+
+                <h3>Pesanan Sudah Lunas</h3>
+
+                <p>
+                    Pesanan tidak dapat diedit karena pembayaran sudah lunas.
+                    Jika ingin menambahkan pesanan silakan membuat pesanan baru
+                </p>
+
+                <button type="button" class="btn-modal-mengerti" id="btnMengertiLunas">
+                    Mengerti
+                </button>
+            
+            </div>
+        </div>
+    <?php endif; ?>
 
      <!-- MODAL ALERT PEMBAYARAN HRS LUNAS -->
-<div class="modal-overlay" id="modalPembayaranBelumLunas">
-    <div class="modal-konfirmasi">
-        <div class="ikon-peringatan">
-            <i data-lucide="alert-circle"></i>
+    <div class="modal-overlay" id="modalPembayaranBelumLunas">
+        <div class="modal-konfirmasi">
+            <div class="ikon-peringatan">
+                <i data-lucide="alert-circle"></i>
+            </div>
+
+            <h3>Pembayaran Belum Lunas</h3>
+
+            <p>
+                Pesanan belum dapat dilanjutkan karena pembayaran belum lunas.<br>
+                Silakan kirimkan pesan konfirmasi pembayaran ke pelanggan terlebih dahulu.
+            </p>
+
+            <button
+                type="button"
+                class="btn-modal-mengerti"
+                onclick="document.getElementById('modalPembayaranBelumLunas').classList.remove('aktif')"
+            >
+                Mengerti
+            </button>
         </div>
-
-        <h3>Pembayaran Belum Lunas</h3>
-
-        <p>
-            Pesanan belum dapat dilanjutkan karena pembayaran belum lunas.<br>
-            Silakan kirimkan pesan konfirmasi pembayaran ke pelanggan terlebih dahulu.
-        </p>
-
-        <button
-            type="button"
-            class="btn-modal-mengerti"
-            onclick="document.getElementById('modalPembayaranBelumLunas').classList.remove('aktif')"
-        >
-            Mengerti
-        </button>
     </div>
-</div>
 
     <!-- MODAL KELOLA PEMBAYARAN -->
-<div class="modal-overlay"
-     id="modalPembayaran"
-     data-total="<?= (int) $pesanan['total_harga'] ?>">
+    <div class="modal-overlay"
+        id="modalPembayaran"
+        data-total="<?= (int) $pesanan['total_harga'] ?>">
 
-    <div class="modal-pembayaran">
+        <div class="modal-pembayaran">
 
-        <!-- Judul modal -->
-        <div class="modal-header">
-            <h2>Kelola Pembayaran</h2>
+            <!-- Judul modal -->
+            <div class="modal-header">
+                <h2>Kelola Pembayaran</h2>
+            </div>
+
+            <form id="formPembayaran" method="POST">
+
+                <!-- Ringkasan pesanan -->
+                <div class="ringkasan-pembayaran">
+                    <h4>Rincian Pesanan</h4>
+
+                    <div class="ringkasan-grid">
+                        <div>
+                            <span>Kode Pesanan</span>
+                            <strong>
+                                #<?= htmlspecialchars($pesanan['id_pesanan']) ?>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Nama Pelanggan</span>
+                            <strong>
+                                <?= htmlspecialchars($pesanan['nama_user']) ?>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Total Tagihan</span>
+                            <strong>
+                                Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?>
+                            </strong>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Metode pembayaran -->
+                <div class="form-modal">
+                    <label class="label-modal">Metode Pembayaran</label>
+
+                    <div class="pilihan-metode">
+
+                        <label>
+                            <input type="radio" name="metode_pembayaran"
+                                value="Cash" checked>
+                            <span>Cash</span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="metode_pembayaran"
+                                value="Transfer Bank">
+                            <span>Transfer Bank</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Jumlah pembayaran -->
+                <div class="form-modal">
+                    <label for="jumlahDibayar" class="label-modal">
+                        Jumlah Dibayar
+                    </label>
+
+                    <div class="input-rupiah">
+                        <span>Rp</span>
+
+                        <input
+                            type="number"
+                            id="jumlahDibayar"
+                            name="jml_dibayar"
+                            min="1"
+                            max="<?= (int) $pesanan['total_harga'] ?>"
+                            value="<?= (int) $pesanan['total_harga'] ?>"
+                            required
+                        >
+                    </div>
+
+                    <small id="pesanPembayaran" class="pesan-pembayaran"></small>
+                </div>
+
+                <!-- Tombol modal -->
+                <div class="modal-actions">
+
+                    <button type="button" class="btn-modal-batal"
+                            id="tutupModalPembayaran">
+                        Batal
+                    </button>
+
+                    <button type="submit" class="btn-modal-simpan">
+                        Simpan Pembayaran
+                    </button>
+
+                </div>
+
+            </form>
+
         </div>
-
-        <form id="formPembayaran" method="POST">
-
-            <!-- Ringkasan pesanan -->
-            <div class="ringkasan-pembayaran">
-                <h4>Rincian Pesanan</h4>
-
-                <div class="ringkasan-grid">
-                    <div>
-                        <span>Kode Pesanan</span>
-                        <strong>
-                            #<?= htmlspecialchars($pesanan['id_pesanan']) ?>
-                        </strong>
-                    </div>
-
-                    <div>
-                        <span>Nama Pelanggan</span>
-                        <strong>
-                            <?= htmlspecialchars($pesanan['nama_user']) ?>
-                        </strong>
-                    </div>
-
-                    <div>
-                        <span>Total Tagihan</span>
-                        <strong>
-                            Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?>
-                        </strong>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- Metode pembayaran -->
-            <div class="form-modal">
-                <label class="label-modal">Metode Pembayaran</label>
-
-                <div class="pilihan-metode">
-
-                    <label>
-                        <input type="radio" name="metode_pembayaran"
-                               value="Cash" checked>
-                        <span>Cash</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="metode_pembayaran"
-                               value="Transfer Bank">
-                        <span>Transfer Bank</span>
-                    </label>
-
-                </div>
-            </div>
-
-            <!-- Jumlah pembayaran -->
-            <div class="form-modal">
-                <label for="jumlahDibayar" class="label-modal">
-                    Jumlah Dibayar
-                </label>
-
-                <div class="input-rupiah">
-                    <span>Rp</span>
-
-                    <input
-                        type="number"
-                        id="jumlahDibayar"
-                        name="jml_dibayar"
-                        min="1"
-                        max="<?= (int) $pesanan['total_harga'] ?>"
-                        value="<?= (int) $pesanan['total_harga'] ?>"
-                        required
-                    >
-                </div>
-
-                <small id="pesanPembayaran" class="pesan-pembayaran"></small>
-            </div>
-
-            <!-- Tombol modal -->
-            <div class="modal-actions">
-
-                <button type="button" class="btn-modal-batal"
-                        id="tutupModalPembayaran">
-                    Batal
-                </button>
-
-                <button type="submit" class="btn-modal-simpan">
-                    Simpan Pembayaran
-                </button>
-
-            </div>
-
-        </form>
-
     </div>
-</div>
 </main>
 
 <script src="assets/js/detail-pesanan.js"></script>

@@ -38,11 +38,6 @@ if (!$pesanan) {
 
 $stmtCekBayar = $pdo->prepare("SELECT status_pembayaran FROM pembayaran WHERE id_pesanan = :id_pesanna");
 $stmtCekBayar->execute(['id_pesanna' => $id_pesanan]);
-$statusPembayaran = $stmtCekBayar->fetchColumn();
-
-if ($statusPembayaran === 'Lunas') {
-    die("Pesanan sudah lunas, tidak bisa menambahkan pesanan");
-}
 
 $nama_user = $pesanan[0]['nama_user'];
 $total_pesanan = 0;

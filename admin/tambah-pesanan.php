@@ -1,40 +1,104 @@
 <?php
+
+// Memulai session
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Memeriksa login dan hak akses Admin
+if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
+    header('Location: ../login.php');
+    exit;
+}
+
+// Koneksi dan fungsi simpan pelanggan
+require_once __DIR__ . '/../includes/koneksi.php';
+require_once __DIR__ . '/simpan-pelanggan.php';
+
+// PROSES TAMBAH PELANGGAN MELALUI AJAX
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) {
+
+    header('Content-Type: application/json; charset=utf-8');
+
+    try {
+        $hasil = tambahPelanggan($pdo, $_POST);
+
+        echo json_encode([
+            'success' => true,
+            'message' => 'Pelanggan berhasil ditambahkan.',
+            'linkWhatsApp' => $hasil['linkWhatsApp'],
+            'pelanggan' => [
+                'id_user' => $hasil['id_user'],
+                'nama_user' => $hasil['nama_user'],
+                'no_hp' => $hasil['no_hp'],
+                'alamat' => $hasil['alamat']
+            ]
+        ]);
+
+    } catch (InvalidArgumentException $e) {
+        http_response_code(422);
+
+        echo json_encode([
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
+
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Terjadi kesalahan database saat menambahkan pelanggan.'
+        ]);
+    }
+
+    exit;
+}
+
+// DATA PELANGGAN
+
 $page_title = "Tambah Pesanan";
 $active_page = "kelola-pesanan";
 
-require_once __DIR__ . '/../includes/koneksi.php';
-
 $queryPelanggan = "SELECT id_user, nama_user, no_hp, alamat
-                FROM users
-                WHERE LOWER(role) = 'pelanggan'
-                ORDER BY nama_user ASC";
+                   FROM users
+                   WHERE LOWER(role) = 'pelanggan'
+                   ORDER BY nama_user ASC";
 
 $stmtPelanggan = $pdo->prepare($queryPelanggan);
 $stmtPelanggan->execute();
+
 $pelanggan = $stmtPelanggan->fetchAll(PDO::FETCH_ASSOC);
 
+// DATA LAYANAN
+
 $queryLayanan = "SELECT id_layanan, jenis_layanan, harga_per_layanan, satuan, estimasi_hari
-                FROM layanan
-                ORDER BY id_layanan ASC";
+                 FROM layanan
+                 ORDER BY id_layanan ASC";
 
 $stmtLayanan = $pdo->prepare($queryLayanan);
 $stmtLayanan->execute();
+
 $layanan = $stmtLayanan->fetchAll(PDO::FETCH_ASSOC);
 
-$dataLayananJson = json_encode($layanan, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+$dataLayananJson = json_encode(
+    $layanan,
+    JSON_UNESCAPED_UNICODE |
+    JSON_HEX_TAG |
+    JSON_HEX_APOS |
+    JSON_HEX_QUOT |
+    JSON_HEX_AMP
+);
 
-foreach ($layanan as $data) {
-    $dataLayanan[$data['id_layanan']] = [
-        'nama' => $data['jenis_layanan'],
-        'harga' => $data['harga_per_layanan'],
-        'satuan' => $data['satuan'],
-        'estimasi_hari' => $data['estimasi_hari']
-    ];
-}
+// Memanggil header dan sidebar
+include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/sidebar.php';
 
-include 'includes/header.php';
-include 'includes/sidebar.php';
 ?>
+
+
 
 <main class="main-content halaman-tambah">
     <section class="judul-halaman">
@@ -54,8 +118,11 @@ include 'includes/sidebar.php';
                 <input type="hidden" name="jenis_pesanan" id="jenisPesanan" value="Walk-in">
                 <input type="hidden" name="layanan_json" id="layananJson">
 
+                
+                
                 <div class="bagian-form">
                     <h2>Data Pelanggan</h2>
+
                     <div class="pelanggan-baris">
                         <div class="form-group">
                             <label for="pelanggan">Nama Pelanggan</label>
@@ -68,26 +135,34 @@ include 'includes/sidebar.php';
                                         value="<?= htmlspecialchars((string) $p['id_user']) ?>"
                                         data-hp="<?= htmlspecialchars($p['no_hp'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                         data-alamat="<?= htmlspecialchars($p['alamat'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                        <?= htmlspecialchars($p['nama_user']) ?>
+                                        <?= htmlspecialchars($p['nama_user'], ENT_QUOTES, 'UTF-8') ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <button type="button" class="btn-tambah-pelanggan" id="btnTambahPelanggan">+ Tambah Pelanggan</button>
+
+                        <a href="data-pelanggan.php" class="btn-tambah-pelanggan">
+                            <span>+</span>
+                            Tambah Pelanggan
+                        </a>
                     </div>
 
                     <div class="pelanggan-detail">
                         <div class="form-group">
                             <label for="noHp">No HP</label>
-                            <input type="text" id="noHp" name="no_hp" placeholder="Nomor HP" readonly>
+                            <input type="text" id="noHp" name="no_hp"
+                                placeholder="Nomor HP" readonly>
                         </div>
 
                         <div class="form-group">
                             <label for="alamat">Alamat</label>
-                            <input type="text" id="alamat" name="alamat" placeholder="Alamat pelanggan" readonly>
+                            <input type="text" id="alamat" name="alamat"
+                                placeholder="Alamat pelanggan" readonly>
                         </div>
                     </div>
                 </div>
+
+
 
                 <hr class="garis-form">
 
@@ -154,9 +229,14 @@ include 'includes/sidebar.php';
         </section>
     </main>
 
-    <script>
-        const dataLayanan = <?= $dataLayananJson ?: '[]' ?>;
-    </script>
-    <script src="assets/js/tambah-pesanan.js"></script>
+<!-- DATA LAYANAN -->
+<script>
+    const dataLayanan = <?= $dataLayananJson ?: '[]' ?>;
+</script>
+
+<!-- JAVASCRIPT TAMBAH PESANAN -->
+<script src="assets/js/tambah-pesanan.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+
 </body>
 </html>

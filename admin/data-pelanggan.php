@@ -13,94 +13,40 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
 
 // Koneksi database
 require_once __DIR__ . '/../includes/koneksi.php';
+require_once __DIR__ . '/simpan-pelanggan.php';
 
 // ===== PROSES TAMBAH PELANGGAN =====
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) {
-    $nama = trim($_POST['nama'] ?? '');
-    $no_hp = trim($_POST['no_hp'] ?? '');
-    $alamat = trim($_POST['alamat'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-
-    // Validasi data wajib
-    if ($nama === '' || $no_hp === '' || $email === '') {
-        die('Nama, nomor WhatsApp, dan email wajib diisi.');
-    }
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        die('Format email tidak valid.');
-    }
-
-    // Membersihkan nomor WhatsApp
-    $nomorWA = preg_replace('/[^0-9]/', '', $no_hp);
-
-    // Mengubah 08 menjadi 628
-    if (substr($nomorWA, 0, 1) === '0') {
-        $nomorWA = '62' . substr($nomorWA, 1);
-    }
-
-    // Validasi nomor WhatsApp
-    if (strlen($nomorWA) < 10 || strlen($nomorWA) > 15) {
-        die('Nomor WhatsApp tidak valid.');
-    }
-
-    // Membuat password sementara
-    $passwordSementara = 'Mala' . random_int(1000, 9999);
-
-    // Mengubah password menjadi hash
-    $passwordHash = password_hash(
-        $passwordSementara,
-        PASSWORD_DEFAULT
-    );
 
     try {
-        // Memeriksa apakah email sudah terdaftar
-        $cekEmail = $pdo->prepare("SELECT id_user FROM users WHERE email = :email");
+        $hasil = tambahPelanggan($pdo, $_POST);
 
-        $cekEmail->execute([':email' => $email]);
+        $_SESSION['linkWhatsApp'] = $hasil['linkWhatsApp'];
+        $_SESSION['suksesPelanggan'] = 'Pelanggan berhasil ditambahkan.';
 
-        if ($cekEmail->fetch()) {
-            die('Email sudah terdaftar. Gunakan email lain.');
-        }
+        header('Location: data-pelanggan.php?berhasil=tambah');
+        exit;
 
-        // Menyimpan pelanggan ke database
-        $sql = "INSERT INTO users (nama_user, email, password, role, no_hp, alamat)
-                VALUES (:nama, :email, :password, 'Pelanggan', :no_hp, :alamat)";
+    } catch (InvalidArgumentException $e) {
+        $_SESSION['errorPelanggan'] = $e->getMessage();
 
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute([
-            ':nama' => $nama,
-            ':email' => $email,
-            ':password' => $passwordHash,
-            ':no_hp' => $no_hp,
-            ':alamat' => $alamat
-        ]);
-
-        // Membuat pesan WhatsApp
-        $pesan = "Halo {$nama},\n\n"
-            . "Akun SI-MALA Laundry kamu berhasil dibuat.\n\n"
-            . "Email: {$email}\n"
-            . "Password sementara: {$passwordSementara}\n\n"
-            . "Silakan login ke SI-MALA dan segera ganti password sementara kamu.\n\n"
-            . "Terima kasih telah menggunakan layanan SI-MALA Laundry.";
-
-        // Membuka WhatsApp dengan pesan
-        $linkWhatsApp = 'https://wa.me/'
-            . $nomorWA
-            . '?text='
-            . urlencode($pesan);
-
-        $_SESSION['linkWhatsApp'] = $linkWhatsApp;
-        header("Location: data-pelanggan.php?berhasil=tambah");
-
+        header('Location: data-pelanggan.php');
         exit;
 
     } catch (PDOException $e) {
-        die('Error database: ' . $e->getMessage());
+        error_log($e->getMessage());
+
+        $_SESSION['errorPelanggan'] = 'Terjadi kesalahan database saat menambahkan pelanggan.';
+
+        header('Location: data-pelanggan.php');
+        exit;
     }
 }
 
-// ===== TAMPIL DATA PELANGGAN =====
+// ==========================================
+// TAMPIL DATA PELANGGAN
+// ==========================================
+
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Data Pelanggan";
 $active_page = "data-pelanggan";
@@ -110,6 +56,7 @@ $batas = 10;
 
 // Mengambil nomor halaman
 $halaman = isset($_GET['halaman']) ? (int) $_GET['halaman'] : 1;
+
 if ($halaman < 1) {
     $halaman = 1;
 }
@@ -118,12 +65,12 @@ if ($halaman < 1) {
 $sqlCount = "SELECT COUNT(*) FROM public.users WHERE role = 'Pelanggan'";
 $stmtCount = $pdo->prepare($sqlCount);
 $stmtCount->execute();
+
 $totalData = (int) $stmtCount->fetchColumn();
 
 // Menghitung jumlah halaman
 $totalHalaman = (int) ceil($totalData / $batas);
 
-// Memastikan halaman tidak melebihi jumlah halaman
 if ($totalHalaman > 0 && $halaman > $totalHalaman) {
     $halaman = $totalHalaman;
 }
@@ -131,7 +78,7 @@ if ($totalHalaman > 0 && $halaman > $totalHalaman) {
 // Menghitung posisi awal data
 $offset = ($halaman - 1) * $batas;
 
-// Mengambil data pelanggan sesuai halaman
+// Mengambil data pelanggan
 $sql = "SELECT id_user, nama_user, no_hp, email, alamat
         FROM public.users
         WHERE role = 'Pelanggan'
@@ -142,6 +89,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->bindValue(':batas', $batas, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
+
 $pelanggan = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Memanggil header dan sidebar
@@ -335,8 +283,7 @@ include __DIR__ . '/includes/sidebar.php';
 </script>
 
 <?php if (isset($_SESSION['linkWhatsApp'])) : ?>
-
-<div class="modal-overlay aktif" id="modalBerhasilPelanggan">
+<div class="modal-overlay" id="modalBerhasilPelanggan">
     <div class="modal-berhasil-pelanggan">
 
         <div class="ikon-berhasil-pelanggan">

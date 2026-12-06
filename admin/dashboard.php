@@ -202,10 +202,10 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
             <h1>Dashboard Admin</h1>
             <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
-        <a href="tambah-pesanan.php" class="btn-tambah-dashboard">
+        <!-- <a href="tambah-pesanan.php" class="btn-tambah-dashboard">
             <i data-lucide="plus"></i>
             Tambah Pesanan
-        </a>
+        </a> -->
     </section>
 
     <!-- STATUS BUKA-TUTUp LAUNDRY -->

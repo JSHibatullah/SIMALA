@@ -236,3 +236,85 @@ if (idLayananTerpilih) {
 if (typeof lucide !== 'undefined') {
     lucide.createIcons();
 }
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const inputCari = document.getElementById('cariPelanggan');
+    const inputId = document.getElementById('pelanggan');
+    const hasilPelanggan = document.getElementById('hasilPelanggan');
+    const noHp = document.getElementById('noHp');
+    const alamat = document.getElementById('alamat');
+
+    const semuaPelanggan = hasilPelanggan.querySelectorAll('.item-pelanggan');
+
+    inputCari.addEventListener('input', function () {
+        const kataKunci = this.value.toLowerCase().trim();
+
+        inputId.value = '';
+        noHp.value = '';
+        alamat.value = '';
+
+        let ditemukan = false;
+
+        semuaPelanggan.forEach(function (item) {
+            const nama = item.textContent.trim().toLowerCase();
+
+            if (kataKunci !== '' && nama.includes(kataKunci)) {
+                item.style.display = 'block';
+                ditemukan = true;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        hasilPelanggan.style.display = ditemukan ? 'block' : 'none';
+    });
+
+    semuaPelanggan.forEach(function (item) {
+        item.addEventListener('click', function () {
+            inputCari.value = this.textContent.trim();
+            inputId.value = this.dataset.id;
+            noHp.value = this.dataset.hp;
+            alamat.value = this.dataset.alamat;
+
+            hasilPelanggan.style.display = 'none';
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (
+            !inputCari.contains(event.target) &&
+            !hasilPelanggan.contains(event.target)
+        ) {
+            hasilPelanggan.style.display = 'none';
+        }
+    });
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const pelangganSelect = document.getElementById('pelanggan');
+    const noHp = document.getElementById('noHp');
+    const alamat = document.getElementById('alamat');
+
+    const dropdownPelanggan = new TomSelect('#pelanggan', {
+        create: false,
+        maxOptions: 100,
+        placeholder: 'Ketik atau pilih nama pelanggan...',
+        searchField: ['text'],
+        onChange: function (value) {
+            const pilihan = pelangganSelect.querySelector(
+                `option[value="${CSS.escape(value)}"]`
+            );
+
+            if (pilihan) {
+                noHp.value = pilihan.dataset.hp || '';
+                alamat.value = pilihan.dataset.alamat || '';
+            } else {
+                noHp.value = '';
+                alamat.value = '';
+            }
+        }
+    });
+});
+
