@@ -1,31 +1,20 @@
 document.addEventListener('DOMContentLoaded', function () {
     const cariPelanggan = document.getElementById('cariPelanggan');
-    const tabelPelanggan = document.getElementById('tabelPelanggan');
-    const pesanKosong = document.getElementById('pesanKosong');
-
-    if (cariPelanggan && tabelPelanggan && pesanKosong) {
+    
+    if (cariPelanggan) {
+        let waktuPencarian;
         cariPelanggan.addEventListener('input', function () {
-            const kataKunci = cariPelanggan.value.toLowerCase().trim();
-            const baris = tabelPelanggan.querySelectorAll('tbody tr');
-
-            let jumlahDitemukan = 0;
-
-            baris.forEach(function (tr) {
-                if (tr.cells.length < 2) {
-                    return;
-                }
-
-                const namaPelanggan = tr.cells[1].textContent.toLowerCase();
-
-                if (namaPelanggan.startsWith(kataKunci)) {
-                    tr.style.display = '';
-                    jumlahDitemukan++;
-                } else {
-                    tr.style.display = 'none';
-                }
-            });
-            pesanKosong.style.display = jumlahDitemukan === 0 ? 'block' : 'none';
+            clearTimeout(waktuPencarian);
+            waktuPencarian = setTimeout(function () {
+                cariPelanggan.form.requestSubmit();
+            }, 500);
         });
+    }
+
+    if (cariPelanggan && cariPelanggan.value !== '') {
+        cariPelanggan.focus();
+        const panjang = cariPelanggan.value.length;
+        cariPelanggan.setSelectionRange(panjang, panjang);
     }
 
     // ==================================

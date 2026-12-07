@@ -54,6 +54,9 @@ $active_page = "data-pelanggan";
 // Jumlah pelanggan per halaman
 $batas = 10;
 
+// Mengambil kata kunci pencarian
+$cari = trim($_GET['cari'] ?? '');
+
 // Mengambil nomor halaman
 $halaman = isset($_GET['halaman']) ? (int) $_GET['halaman'] : 1;
 
@@ -61,10 +64,39 @@ if ($halaman < 1) {
     $halaman = 1;
 }
 
-// Menghitung seluruh pelanggan
-$sqlCount = "SELECT COUNT(*) FROM public.users WHERE role = 'Pelanggan'";
+// ==========================================
+// KONDISI PENCARIAN
+// ==========================================
+
+$where = "WHERE role = 'Pelanggan'";
+$params = [];
+
+if ($cari !== '') {
+    $where .= " AND (
+        id_user::text ILIKE :id_user
+        OR nama_user ILIKE :nama_user
+        OR no_hp ILIKE :no_hp
+        OR email ILIKE :email
+    )";
+
+    $keyword = "%{$cari}%";
+
+    $params[':id_user'] = $keyword;
+    $params[':nama_user'] = $keyword;
+    $params[':no_hp'] = $keyword;
+    $params[':email'] = $keyword;
+}
+
+// ==========================================
+// MENGHITUNG HASIL PENCARIAN
+// ==========================================
+
+$sqlCount = "SELECT COUNT(*)
+             FROM public.users
+             $where";
+
 $stmtCount = $pdo->prepare($sqlCount);
-$stmtCount->execute();
+$stmtCount->execute($params);
 
 $totalData = (int) $stmtCount->fetchColumn();
 
@@ -81,11 +113,16 @@ $offset = ($halaman - 1) * $batas;
 // Mengambil data pelanggan
 $sql = "SELECT id_user, nama_user, no_hp, email, alamat
         FROM public.users
-        WHERE role = 'Pelanggan'
+        $where
         ORDER BY id_user ASC
         LIMIT :batas OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
+
+foreach ($params as $key => $value) {
+    $stmt->bindValue($key, $value, PDO::PARAM_STR);
+}
+
 $stmt->bindValue(':batas', $batas, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
@@ -117,7 +154,15 @@ include __DIR__ . '/includes/sidebar.php';
 
         <!-- Pencarian -->
         <div class="pencarian-pelanggan">
-            <input type="text" id="cariPelanggan" placeholder="Cari pelanggan...">
+            <form method="GET" action="">
+                <input
+                    type="text"
+                    name="cari"
+                    id="cariPelanggan"
+                    placeholder="Cari pelanggan..."
+                    value="<?= htmlspecialchars($cari) ?>"
+                >
+            </form>
         </div>
 
         <div class="tabel-responsive">
@@ -170,17 +215,21 @@ include __DIR__ . '/includes/sidebar.php';
         <!-- PAGINATION -->
         <?php if ($totalHalaman > 1): ?>
             <div class="pagination">
-
                 <?php if ($halaman > 1): ?>
-                    <a href="?halaman=<?= $halaman - 1 ?>" class="page-link">&laquo; Sebelumnya</a>
+                    <a href="?halaman=<?= $halaman - 1 ?>&cari=<?= urlencode($cari) ?>" class="page-link">
+                        &laquo; Sebelumnya
+                    </a>
                 <?php endif; ?>
-
                 <?php for ($i = 1; $i <= $totalHalaman; $i++): ?>
-                    <a href="?halaman=<?= $i ?>"class="page-link <?= ($i == $halaman) ? 'active' : '' ?>"><?= $i ?></a>
+                    <a href="?halaman=<?= $i ?>&cari=<?= urlencode($cari) ?>"
+                    class="page-link <?= ($i == $halaman) ? 'active' : '' ?>">
+                        <?= $i ?>
+                    </a>
                 <?php endfor; ?>
-
                 <?php if ($halaman < $totalHalaman): ?>
-                    <a href="?halaman=<?= $halaman + 1 ?>" class="page-link">Selanjutnya &raquo;</a>
+                    <a href="?halaman=<?= $halaman + 1 ?>&cari=<?= urlencode($cari) ?>" class="page-link">
+                        Selanjutnya &raquo;
+                    </a>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
