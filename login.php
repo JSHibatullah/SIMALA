@@ -57,12 +57,7 @@
 
                 <!-- option -->
                 <div class="form-option flex items-center justify-between">
-                    
-                <label class="remember flex items-center gap-2">
-                    <input type="checkbox" name="remember">
-                    <span>Ingat saya</span>
                 </label>
-
                     <a href="#">Lupa Kata Sandi?</a>
                 </div>
 
