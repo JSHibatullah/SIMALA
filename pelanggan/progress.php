@@ -143,6 +143,11 @@ $active_step = $progress_status[$status] ?? 0;
 $page_title = "Progress Pesanan";
 $active_page = "pesanan";
 
+$halamanKembali = $_GET['from'] ?? 'pesanan';
+$linkKembali = ($halamanKembali === 'dashboard')
+    ? 'dashboard.php'
+    : 'pesanan.php';
+
 include 'includes/header.php';
 include 'includes/sidebar.php';
 ?>
@@ -150,7 +155,7 @@ include 'includes/sidebar.php';
 <main class="main-content page-content pickup-page">
 
     <div class="pickup-page-header">
-        <a href="pesanan.php" class="pickup-back">
+        <a href="<?= $linkKembali ?>" class="pickup-back">
             <i data-lucide="chevron-left"></i>
         </a>
 
