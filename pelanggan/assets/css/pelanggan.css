@@ -74,6 +74,16 @@ a{
     color: #005374;
 }
 
+.profile-details{
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-role{
+    font-size: 12px;
+    color: #666;
+}
+
 @font-face {
     font-family: 'LogoFont';
     src: url('../fonts/cedar-valley.ttf') format('truetype');

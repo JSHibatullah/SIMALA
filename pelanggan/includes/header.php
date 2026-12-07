@@ -10,29 +10,29 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <link rel="stylesheet" href="assets/css/pelanggan.css">
-    <!-- icon -->
-    <script src="https://unpkg.com/lucide@latest"></script> 
 
+    <link rel="stylesheet" href="assets/css/pelanggan.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <header class="topbar">
         <button type="button" class="hamburger" id="hamburger">
             <i data-lucide="menu"></i>
         </button>
-        <div class="logo">
-            Si-Mala
-        </div>
+
+        <div class="logo">Si-Mala</div>
 
         <a href="profile.php" class="profile">
             <div class="profile-icon">
                 <i data-lucide="user"></i>
             </div>
 
-            <span class="profile-name">
-                <?= htmlspecialchars($_SESSION['nama'] ?? 'Pelanggan', ENT_QUOTES, 'UTF-8') ?>
-            </span>
+            <div class="profile-details">
+                <span class="profile-name">
+                    <?= htmlspecialchars($_SESSION['nama'] ?? 'Pelanggan', ENT_QUOTES, 'UTF-8') ?>
+                </span>
+                <span class="profile-role">Customer</span>
+            </div>
         </a>
     </header>
-    
+</body>
