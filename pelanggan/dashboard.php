@@ -243,7 +243,7 @@ include 'includes/sidebar.php';
 
             <!-- lihat detail progress -->
             <div class="order-detail">
-                <a href="progress.php?id=<?= urlencode($p['id_pesanan']) ?>">
+                <a href="progress.php?id=<?= urlencode($p['id_pesanan']) ?>&from=dashboard">
                     Lihat Detail Progress -> 
                 </a>
             </div>
