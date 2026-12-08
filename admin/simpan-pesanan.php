@@ -26,7 +26,7 @@ try {
         throw new Exception('Pilihan pembayaran tidak valid.');
     }
 
-    if (!in_array($metodeBayar, ['Tunai', 'QRIS', 'Transfer Bank'])) {
+    if ($waktuBayar === 'sekarang' && !in_array($metodeBayar, ['Cash', 'Transfer Bank'], true)) {
         throw new Exception('Metode pembayaran tidak valid.');
     }
 
@@ -241,7 +241,7 @@ try {
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
         'id_pesanan' => $idPesanan,
-        'metode_pembayaran' => $metodeBayar,
+        'metode_pembayaran' => $waktuBayar === 'sekarang' ? $metodeBayar : null,
         'status_pembayaran' => $statusPembayaran,
         'jml_bayar' => $jumlahBayar
     ]);

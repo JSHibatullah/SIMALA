@@ -465,7 +465,7 @@ include 'includes/sidebar.php';
 
                 <div class="baris-info">
                     <span>Estimasi Antar</span>
-                    <strong><?= htmlspecialchars($pesanan['estimasi_selesai']) ?></strong>
+                    <strong><?= htmlspecialchars($pesanan['estimasi_selesai'] ?? '-') ?></strong>
                 </div>
 
             <?php else : ?>

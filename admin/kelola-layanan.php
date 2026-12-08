@@ -202,6 +202,7 @@ include 'includes/sidebar.php';
                     <option value="">Pilih Satuan</option>
                     <option value="kg">kg</option>
                     <option value="pcs">pcs</option>
+                    <option value="meter">meter</option>
                 </select>
             </div>
             <div class="form-group">
@@ -264,9 +265,9 @@ include 'includes/sidebar.php';
             <div class="form-group">
                 <label>Satuan</label>
                 <select name="satuan" id="edit_satuan" required>
-                    <option value="">Pilih Satuan</option>
                     <option value="kg">kg</option>
                     <option value="pcs">pcs</option>
+                    <option value="meter">meter</option>
                 </select>
             </div>
             <div class="form-group">

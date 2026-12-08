@@ -68,15 +68,20 @@ if ($halaman < 1) {
 // KONDISI PENCARIAN
 // ==========================================
 
-$where = "WHERE role = 'Pelanggan'";
+$where = "WHERE u.role = 'Pelanggan'
+            AND EXISTS (
+                SELECT 1 
+                FROM pesanan p 
+                WHERE p.id_user = u.id_user 
+        )";
 $params = [];
 
 if ($cari !== '') {
     $where .= " AND (
-        id_user::text ILIKE :id_user
-        OR nama_user ILIKE :nama_user
-        OR no_hp ILIKE :no_hp
-        OR email ILIKE :email
+        u.id_user::text ILIKE :id_user
+        OR u.nama_user ILIKE :nama_user
+        OR u.no_hp ILIKE :no_hp
+        OR u.email ILIKE :email
     )";
 
     $keyword = "%{$cari}%";
@@ -92,7 +97,7 @@ if ($cari !== '') {
 // ==========================================
 
 $sqlCount = "SELECT COUNT(*)
-             FROM public.users
+             FROM users u
              $where";
 
 $stmtCount = $pdo->prepare($sqlCount);
@@ -110,11 +115,11 @@ if ($totalHalaman > 0 && $halaman > $totalHalaman) {
 // Menghitung posisi awal data
 $offset = ($halaman - 1) * $batas;
 
-// Mengambil data pelanggan
-$sql = "SELECT id_user, nama_user, no_hp, email, alamat
-        FROM public.users
+// Mengambil data pelanggan yang pernah memaesan menggunakan subquery
+$sql = "SELECT u.id_user, u.nama_user, u.no_hp, u.email, u.alamat
+        FROM users u
         $where
-        ORDER BY id_user ASC
+        ORDER BY u.id_user ASC
         LIMIT :batas OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
