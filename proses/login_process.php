@@ -1,15 +1,4 @@
 <?php
-$durasiSesi = 60 * 60 * 24 * 30;
-ini_set('session.gc_maxlifetime', (string) $durasiSesi);
-
-if (
-    ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
-    && ($_POST['remember_me'] ?? '') === '1'
-) {
-    $parameterCookie = session_get_cookie_params();
-    $parameterCookie['lifetime'] = $durasiSesi;
-    session_set_cookie_params($parameterCookie);
-}
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

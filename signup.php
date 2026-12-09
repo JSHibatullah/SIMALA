@@ -12,8 +12,8 @@
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <main class="login-page flex min-h-screen flex-col lg:flex-row">
 
+    <main class="login-page flex min-h-screen flex-col lg:flex-row">
     <!-- left side -->
     <section class="login-left lg:w-1/2 relative">
         <div class="brand flex items-center gap-3">
@@ -41,14 +41,12 @@
             <?php endif; ?>
 
             <form action="proses/signup_process.php" method="POST">
-
-                <!-- password -->
                 <div class="form-group">
                     <label for="nama">Nama Pelanggan</label>
                     <input type="text" id="nama" name="nama" placeholder="Masukkan nama kamu" required>
                 </div>
 
-                <!-- password -->
+                <!-- no hp -->
                 <div class="form-group">
                     <label for="no_hp">No. WhatsApp</label>
                     <input type="text" id="no_hp" name="no_hp" placeholder="Masukkan no WhatsApp kamu" required>
