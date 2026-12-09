@@ -59,10 +59,6 @@
 
                 <!-- option -->
                 <div class="form-option">
-                    <label class="remember-me" for="remember_me">
-                        <input type="checkbox" id="remember_me" name="remember_me" value="1">
-                        <span>Ingat Saya</span>
-                    </label>
                     <a href="lupa-password.php">Lupa Kata Sandi?</a>
                 </div>
 
