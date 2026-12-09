@@ -2,7 +2,6 @@
 require_once __DIR__ . '/cek-ganti-password.php';
 date_default_timezone_set('Asia/Jakarta');
 
-
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
     header('Location: ../login.php');
     exit;
@@ -46,9 +45,7 @@ if (!$pesanan) {
     die("Pesanan tidak ditemukan.");
 }
 
-$waktu_status = !empty($pesanan['waktu_update_status'])
-    ? date('d M Y, H.i', strtotime($pesanan['waktu_update_status']))
-    : '-';
+$waktu_status = !empty($pesanan['waktu_update_status']) ? date('d M Y, H.i', strtotime($pesanan['waktu_update_status'])) : '-';
 
 // Ambil detail pesanan
 $queryDetail = "SELECT
@@ -138,22 +135,20 @@ if ($is_antar_jemput) {
         'diambil' => 3
     ];
 }
+
 $active_step = $progress_status[$status] ?? 0;
 
 $page_title = "Progress Pesanan";
 $active_page = "pesanan";
 
 $halamanKembali = $_GET['from'] ?? 'pesanan';
-$linkKembali = ($halamanKembali === 'dashboard')
-    ? 'dashboard.php'
-    : 'pesanan.php';
+$linkKembali = ($halamanKembali === 'dashboard') ? 'dashboard.php' : 'pesanan.php';
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
 ?>
 
 <main class="main-content page-content pickup-page">
-
     <div class="pickup-page-header">
         <a href="<?= $linkKembali ?>" class="pickup-back">
             <i data-lucide="chevron-left"></i>
@@ -166,14 +161,10 @@ include 'includes/sidebar.php';
     </div>
 
     <div class="detail-container">
-
         <!-- PROGRESS PESANAN -->
         <section class="detail-card">
 
-            <h2>
-                Kode Pesanan:
-                #LD-<?= str_pad($pesanan['id_pesanan'], 3, '0', STR_PAD_LEFT) ?>
-            </h2>
+            <h2>Kode Pesanan: #LD-<?= str_pad($pesanan['id_pesanan'], 3, '0', STR_PAD_LEFT) ?></h2>
 
             <div class="progress-timeline">
                 <?php foreach ($steps as $index => $step): ?>
@@ -206,17 +197,13 @@ include 'includes/sidebar.php';
                 <?php endforeach; ?>
             </div>
 
-            <div class="detail-current-status">
-                Status pesanan:
+            <div class="detail-current-status"> Status pesanan:
                 <strong><?= htmlspecialchars($status_text) ?></strong>
             </div>
-
         </section>
-
 
         <!-- RINCIAN LAYANAN -->
         <section class="detail-card">
-
             <div class="detail-card-heading">
                 <h2>Rincian Layanan</h2>
             </div>
@@ -226,10 +213,7 @@ include 'includes/sidebar.php';
                     <?php foreach ($detail_layanan as $item): ?>
                         <div class="detail-service-item">
                             <div class="detail-service-info">
-                                <h3>
-                                    <?= htmlspecialchars($item['jenis_layanan']) ?>
-                                </h3>
-
+                                <h3><?= htmlspecialchars($item['jenis_layanan']) ?></h3>
                                 <p>
                                     <?= rtrim(rtrim(number_format((float)$item['jumlah'], 2, '.', ''), '0'), '.') ?>
                                     <?= htmlspecialchars($item['satuan']) ?>
@@ -238,9 +222,7 @@ include 'includes/sidebar.php';
                                 </p>
                             </div>
 
-                            <strong>
-                                <?= $formatRupiah($item['subtotal']) ?>
-                            </strong>
+                            <strong><?= $formatRupiah($item['subtotal']) ?></strong>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -283,14 +265,11 @@ include 'includes/sidebar.php';
                 </div>
             </div>
         </section>
-
     </div>
-
 </main>
 <script src="assets/js/pelanggan.js"></script>
 <script>
     lucide.createIcons();
 </script>
-
 </body>
 </html>

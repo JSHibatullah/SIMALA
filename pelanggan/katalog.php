@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/cek-ganti-password.php';
-
 require_once '../includes/koneksi.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -28,7 +27,6 @@ $layanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <main class="main-content page-content pickup-page">
-
     <div class="pickup-page-header">
         <a href="dashboard.php" class="pickup-back">
             <i data-lucide="chevron-left"></i>
@@ -45,35 +43,15 @@ $layanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <h2><?= htmlspecialchars($item['jenis_layanan']) ?></h2>
                 <div class="service-price">
                     <span>Rp</span>
-                    <strong>
-                        <?= number_format($item['harga_per_layanan'],
-                        0,
-                        ',',
-                        '.'
-                        ) ?>
-                    </strong>
-
-                    <small>
-                        /<?= htmlspecialchars($item['satuan']) ?>
-                    </small>
+                    <strong><?= number_format($item['harga_per_layanan'], 0, ',', '.') ?></strong>
+                    <small>/<?= htmlspecialchars($item['satuan']) ?></small>
                 </div>
 
-                <p class="service-estimate">
-                    Estimasi Selesai: 3 Hari
-                    
-                </p>
-
-                <a
-                    href="antar_jemput.php?layanan=<?= $item['id_layanan'] ?>" class="service-button">
-                    Pesan Layanan
-                </a>
-
+                <p class="service-estimate">Estimasi Selesai: 3 Hari</p>
+                <a href="antar_jemput.php?layanan=<?= $item['id_layanan'] ?>" class="service-button">Pesan Layanan</a>
             </article>
-
         <?php endforeach; ?>
-
     </section>
-
 </main>
 
 <script src="assets/js/pelanggan.js"></script>
@@ -81,6 +59,5 @@ $layanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <script>
     lucide.createIcons();
 </script>
-
 </body>
 </html>
