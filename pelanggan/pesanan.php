@@ -21,7 +21,6 @@ $active_page = "pesanan";
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
-
 ?>
 
 <main class="main-content page-content pickup-page">
@@ -36,8 +35,6 @@ include 'includes/sidebar.php';
         </div>
     </div>
 
-
-   
     <section class="orders-card">
         <h2>Daftar Pesanan</h2>
         <div class="orders-table-wrapper">
@@ -54,9 +51,7 @@ include 'includes/sidebar.php';
                 <tbody>
                     <?php if (empty($pesanan)): ?>
                         <tr>
-                            <td colspan="5" style="text-align: center;">
-                                Belum ada pesanan.
-                            </td>
+                            <td colspan="5" style="text-align: center;">Belum ada pesanan.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($pesanan as $item): ?>
@@ -74,19 +69,11 @@ include 'includes/sidebar.php';
 
                             ?>
                             <tr>
-                                <td class="order-code">
-                                    #LD-<?= htmlspecialchars($item['id_pesanan']) ?>
-                                </td>
+                                <td class="order-code">#LD-<?= htmlspecialchars($item['id_pesanan']) ?></td>
+                                <td><?= date('d M Y', strtotime($item['tgl_masuk'])) ?></td>
+                                <td><?= htmlspecialchars($item['jenis_pesanan']) ?></td>
                                 <td>
-                                    <?= date('d M Y', strtotime($item['tgl_masuk'])) ?>
-                                </td>
-                                <td>
-                                    <?= htmlspecialchars($item['jenis_pesanan']) ?>
-                                </td>
-                                <td>
-                                    <span class="status-badge <?= htmlspecialchars($status_class) ?>">
-                                        <?= htmlspecialchars($item['status_pesanan']) ?>
-                                    </span>
+                                    <span class="status-badge <?= htmlspecialchars($status_class) ?>"><?= htmlspecialchars($item['status_pesanan']) ?></span>
                                 </td>
                                 <td>
                                     <a href="progress.php?id=<?= htmlspecialchars($item['id_pesanan']) ?>" class="detail-button">

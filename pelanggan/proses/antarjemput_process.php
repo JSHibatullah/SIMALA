@@ -1,10 +1,15 @@
 <?php
 
-session_start();
+ini_set('session.gc_maxlifetime', (string) (60 * 60 * 24 * 30));
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+    // Memulai sesi untuk memeriksa status login.
+}
+
 date_default_timezone_set('Asia/Jakarta');
 
 // CEK LOGIN
-
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
     header('Location: ../login.php');
     exit;
@@ -13,7 +18,6 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
 require_once '../../includes/koneksi.php';
 
 // AMBIL DATA DARI FORM
-
 $id_user = $_SESSION['id_user'];
 $tanggal = $_POST['tanggal'] ?? '';
 $jam = $_POST['jam'] ?? '';
@@ -22,7 +26,6 @@ $detail_alamat = trim($_POST['detail_alamat'] ?? '');
 $layanan_ids = $_POST['layanan'] ?? [];
 
 // VALIDASI
-
 if (empty($tanggal)) {
     die('Tanggal penjemputan belum dipilih.');
 }
@@ -59,7 +62,6 @@ try {
     }
 
     // HITUNG ESTIMASI SELESAI
-
     $tanggal_masuk = new DateTime();
     $tanggal_estimasi = new DateTime($tanggal);
 
@@ -69,7 +71,6 @@ try {
     $estimasi_selesai = $tanggal_estimasi->format('Y-m-d');
 
     // INSERT KE TABEL PESANAN
-
     $queryPesanan = "INSERT INTO pesanan (
             id_user,
             jenis_pesanan,
@@ -113,20 +114,8 @@ try {
     $id_pesanan = $stmtPesanan->fetchColumn();
 
     // INSERT KE DETAIL PESANAN
-
-    $queryDetail = "INSERT INTO detail_pesanan (
-            id_pesanan,
-            id_layanan,
-            jumlah,
-            subtotal
-        )
-        VALUES (
-            :id_pesanan,
-            :id_layanan,
-            :jumlah,
-            :subtotal
-        )
-    ";
+    $queryDetail = "INSERT INTO detail_pesanan(id_pesanan, id_layanan, jumlah, subtotal)
+                    VALUES (:id_pesanan, :id_layanan, :jumlah, :subtotal)";
     $stmtDetail = $pdo->prepare($queryDetail);
 
     foreach ($layanan_ids as $id_layanan) {
@@ -148,5 +137,4 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-
 }

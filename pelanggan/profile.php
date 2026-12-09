@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/cek-ganti-password.php';
 
-
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
     header('Location: ../login.php');
     exit;
@@ -44,7 +43,6 @@ include 'includes/sidebar.php';
     </div>
 
     <section class="profile-page">
-
         <div class="profile-header">
             <div class="profile-avatar">
                 <i data-lucide="user"></i>

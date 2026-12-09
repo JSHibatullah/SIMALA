@@ -75,7 +75,7 @@
                 <!-- button -->
                 <button type="submit" class="login-button w-full">Daftar</button>
             </form>
-            <p class="signup-text text-center">Sudah punya akun?<a href="login.php">Masuk Sekarang</a></p>
+            <p class="signup-text text-center">Sudah punya akun?<a href="login.php"> Masuk Sekarang</a></p>
         </div>
     </section>
 </main>

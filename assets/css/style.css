@@ -142,10 +142,28 @@ body{
 
 /* option */
 .form-option{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
     margin-top: 5px;
     margin-bottom: 25px;
-
     font-size: 14px;
+}
+
+.remember-me {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #66746e;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.remember-me input {
+    width: auto;
+    margin: 0;
+    accent-color: #4F7CAC;
 }
 
 .remember{
@@ -194,7 +212,7 @@ body{
 
 /* sign-up */
 .signup-text{
-    margin-top: 40px;
+    margin-top: 25px;
 
     font-size: 14px;
     color: #1F4C6D;
