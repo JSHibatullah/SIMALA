@@ -85,6 +85,7 @@ a{
 }
 
 @font-face {
+    font-display: swap;
     font-family: 'LogoFont';
     src: url('../fonts/cedar-valley.ttf') format('truetype');
     font-weight: normal;
@@ -2437,4 +2438,32 @@ a{
 .password-container .toggle-password svg {
     width: 20px;
     height: 20px;
+}
+/* Let the same cards and forms fit phones, tablets, and desktop windows. */
+.main-content, .main-content > *, .hero-content, .profile-details { min-width: 0; }
+.sidebar { overflow-y: auto; }
+.orders-table-wrapper { min-width: 0; -webkit-overflow-scrolling: touch; }
+.hero-buttons, .profile-actions, .edit-profile-actions { flex-wrap: wrap; }
+.profile-value, .history-info, .selected-service-name { overflow-wrap: anywhere; min-width: 0; }
+@media (min-width: 701px) and (max-width: 900px) {
+    .main-content { margin-left: 190px !important; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+    .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .topbar { gap: 12px; }
+    .profile { min-width: 0; }
+    .profile-name { display: block; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar { overflow: hidden; }
+    .sidebar.active { max-height: calc(100dvh - 72px); overflow-y: auto; }
+    .profile-form, .schedule-grid { grid-template-columns: minmax(0, 1fr); }
+    .order-top, .history-item, .detail-service-item, .detail-total { flex-wrap: wrap; gap: 12px; }
+    .payment { text-align: left; }
+    .progress-step h3, .progress-step small, .progress-step p, .progress-step > span { white-space: normal; }
+    .pickup-card, .orders-card, .profile-page, .edit-profile-page { min-width: 0; max-width: 100%; }
+    .selected-service { grid-template-columns: 24px minmax(0, 1fr) 32px; }
+    .selected-service-price { grid-column: 2; grid-row: 2; }
+    .remove-service-button { grid-column: 3; grid-row: 1 / span 2; }
+    .pickup-card input, .pickup-card select, .pickup-card textarea, .edit-form-group input, .edit-form-group textarea { font-size: 16px; }
 }

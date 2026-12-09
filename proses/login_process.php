@@ -21,7 +21,7 @@ if ($email === '' || $password === '') {
 
 try {
     // Cari pengguna berdasarkan email
-    $query = 'SELECT * FROM public.users WHERE email = :email';
+    $query = 'SELECT id_user, nama_user, password, role FROM public.users WHERE email = :email LIMIT 1';
     $stmt = $pdo->prepare($query);
     $stmt->execute([':email' => $email]);
 

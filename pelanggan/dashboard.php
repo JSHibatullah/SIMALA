@@ -8,11 +8,23 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
 
 require_once '../includes/koneksi.php';
 $id_user = $_SESSION['id_user'];
-$sql = "SELECT p.id_pesanan, p.jenis_pesanan, p.tgl_masuk, p.status_pesanan, p.total_harga, l.jenis_layanan, dp.jumlah, l.satuan, p.waktu_update_status
-        FROM pesanan p
-        LEFT JOIN detail_pesanan dp on p.id_pesanan = dp.id_pesanan
-        LEFT JOIN layanan l on dp.id_layanan = l.id_layanan
-        WHERE p.id_user = :id_user ORDER BY p.tgl_masuk DESC";
+// Return only the one active row and three history rows displayed below.
+$sql = "WITH ringkas AS (
+    SELECT p.id_pesanan, p.jenis_pesanan, p.tgl_masuk, p.status_pesanan,
+           p.total_harga, l.jenis_layanan, dp.jumlah, l.satuan, p.waktu_update_status,
+           COALESCE(p.status_pesanan, '') IN ('Selesai', 'Dibatalkan') AS riwayat,
+           ROW_NUMBER() OVER (
+               PARTITION BY (COALESCE(p.status_pesanan, '') IN ('Selesai', 'Dibatalkan'))
+               ORDER BY p.tgl_masuk DESC, p.id_pesanan DESC, dp.id_detail_pesanan ASC
+           ) AS urutan
+    FROM pesanan p
+    LEFT JOIN detail_pesanan dp ON p.id_pesanan = dp.id_pesanan
+    LEFT JOIN layanan l ON dp.id_layanan = l.id_layanan
+    WHERE p.id_user = :id_user
+)
+SELECT * FROM ringkas
+WHERE urutan <= CASE WHEN riwayat THEN 3 ELSE 1 END
+ORDER BY tgl_masuk DESC, id_pesanan DESC, urutan ASC";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute(['id_user' => $id_user]);

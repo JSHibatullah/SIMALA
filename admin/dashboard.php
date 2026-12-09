@@ -6,6 +6,9 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
     exit;
 }
 
+session_write_close();
+$refresh = ($_GET['refresh'] ?? '') === '1';
+header('Cache-Control: private, no-store');
 require_once '../includes/koneksi.php';
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Dashboard";
@@ -26,8 +29,6 @@ if (file_exists($fileStatus)) {
 
 $isLaundryBuka = ($statusLaundry === 'buka');
 
-include 'includes/header.php';
-include 'includes/sidebar.php';
 
 // CTE untuk menghitung jumlah pesanan berdasarkan status pesanannya
 $sqlDashboard = "WITH dashboard AS (
@@ -52,15 +53,32 @@ $stmtDashboard = $pdo->query($sqlDashboard);
 $statistik = $stmtDashboard->fetch(PDO::FETCH_ASSOC);
 
 // CTE untuk menampilkan data pesanan 
-$sqlPesanan = "WITH data_pesanan AS (
-    SELECT p.id_pesanan, u.nama_user, p.status_pesanan AS status, p.jenis_pesanan, p.tgl_masuk,
-        STRING_AGG(DISTINCT l.jenis_layanan, ', ') AS layanan, p.alamat_antar_jemput AS alamat_jemput
-    FROM users u
-    LEFT JOIN pesanan p ON p.id_user = u.id_user
-    LEFT JOIN detail_pesanan dp ON dp.id_pesanan = p.id_pesanan
-    LEFT JOIN layanan l ON l.id_layanan = dp.id_layanan
-    GROUP BY p.id_pesanan, u.nama_user, p.status_pesanan, p.jenis_pesanan, p.tgl_masuk)
-    SELECT * FROM data_pesanan dt ORDER BY dt.id_pesanan ASC";
+$sqlPesanan = "WITH pilihan AS (
+    (SELECT id_pesanan FROM pesanan
+     WHERE status_pesanan ILIKE '%menunggu%'
+     ORDER BY id_pesanan ASC LIMIT 5)
+    UNION
+    (SELECT id_pesanan FROM pesanan
+     WHERE status_pesanan ILIKE '%proses%'
+     ORDER BY id_pesanan ASC LIMIT 5)
+    UNION
+    (SELECT id_pesanan FROM pesanan
+     WHERE LOWER(TRIM(jenis_pesanan)) = 'antar-jemput'
+       AND status_pesanan NOT ILIKE '%selesai%'
+       AND status_pesanan NOT ILIKE '%diantar%'
+       AND status_pesanan NOT ILIKE '%diambil%'
+     ORDER BY id_pesanan ASC LIMIT 5)
+)
+SELECT p.id_pesanan, u.nama_user, p.status_pesanan AS status, p.jenis_pesanan, p.tgl_masuk,
+       STRING_AGG(DISTINCT l.jenis_layanan, ', ') AS layanan,
+       p.alamat_antar_jemput AS alamat_jemput
+FROM pilihan
+JOIN pesanan p ON p.id_pesanan = pilihan.id_pesanan
+JOIN users u ON u.id_user = p.id_user
+LEFT JOIN detail_pesanan dp ON dp.id_pesanan = p.id_pesanan
+LEFT JOIN layanan l ON l.id_layanan = dp.id_layanan
+GROUP BY p.id_pesanan, u.nama_user, p.status_pesanan, p.jenis_pesanan, p.tgl_masuk
+ORDER BY p.id_pesanan ASC";
 
 $stmtPesanan = $pdo->query($sqlPesanan);
 $pesanan = $stmtPesanan->fetchAll(PDO::FETCH_ASSOC);
@@ -172,6 +190,9 @@ $daftarMenunggu = array_slice($menunggu, 0, 5);
 $daftarDiproses = array_slice($diproses, 0, 5);
 $daftarAntarJemput = array_slice($antarJemput, 0, 5);
 $pesananTerbaru = array_slice($pesanan, 0, 5);
+if (!$refresh) {
+    include 'includes/header.php';
+    include 'includes/sidebar.php';
 ?>
 
 <main class="main-content dashboard-admin">
@@ -218,8 +239,9 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
         </div>
     </section>
 
+    <?php } ob_start(); ?>
     <!-- STATISTIK -->
-    <section class="dashboard-statistik">
+    <section class="dashboard-statistik" id="dashboard-statistik">
         <div class="statistik-card">
             <div class="statistik-icon kuning">
                 <i data-lucide="clock"></i>
@@ -261,8 +283,13 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
         </div>
     </section>
 
+    <?php
+    $statistikHtml = ob_get_clean();
+    if (!$refresh) echo $statistikHtml;
+    ob_start();
+    ?>
     <!-- AKSES CEPAT DAN KONFIRMASI -->
-    <section class="dashboard-grid">
+    <section class="dashboard-grid" id="dashboard-daftar">
 
         <!-- AKSES CEPAT -->
         <div class="dashboard-card akses-card">
@@ -426,7 +453,18 @@ $pesananTerbaru = array_slice($pesanan, 0, 5);
             <?php endif; ?>
         </div>
     </section>
+<?php
+$daftarHtml = ob_get_clean();
+if ($refresh) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['statistik' => $statistikHtml, 'daftar' => $daftarHtml,
+        'pesanan_hari_ini' => (int) $statistik['pesanan_hari_ini']], JSON_THROW_ON_ERROR);
+    exit;
+}
+echo $daftarHtml;
+?>
 </main>
+<script defer src="<?= simala_asset('js/dashboard-live.js') ?>"></script>
 <script>
     lucide.createIcons();
     function updateJam() {
