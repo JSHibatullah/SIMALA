@@ -1,20 +1,12 @@
 <?php
 
-// Mengambil konfigurasi database dari Vercel
-$host = getenv('DB_HOST');
-$port = getenv('DB_PORT') ?: '6543';
-$dbname = getenv('DB_NAME') ?: 'postgres';
-$user = getenv('DB_USER');
-$password = getenv('DB_PASSWORD');
-
-// Memastikan konfigurasi tersedia
-if (!$host || !$user || !$password) {
-    error_log("Konfigurasi database belum lengkap.");
-    die("Konfigurasi database belum diatur.");
-}
+$host = "aws-0-ap-southeast-1.pooler.supabase.com";
+$port = "6543";
+$dbname = "postgres";
+$user = "postgres.ujewjbhnyrfbzwyykhay";
+$password = "SI-MALA123#";
 
 try {
-    // Membuat koneksi ke Supabase
     $pdo = new PDO(
         "pgsql:host=$host;port=$port;dbname=$dbname;sslmode=require",
         $user,
@@ -27,7 +19,6 @@ try {
             PDO::ATTR_TIMEOUT => 5,
         ]
     );
-
 } catch (PDOException $e) {
     error_log("Database connection error: " . $e->getMessage());
     die("Koneksi database gagal. Silakan coba beberapa saat lagi.");

@@ -1,6 +1,0 @@
-:80 {
-    root * /app
-    encode gzip
-    php_server
-    file_server
-}
