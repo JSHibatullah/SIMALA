@@ -90,9 +90,11 @@ include __DIR__ . '/includes/sidebar.php';
                 <a href="kelola-pesanan.php" class="btn-kembali">
                     <span class="panah-kembali">&lsaquo;</span>
                 </a>
-                <h1>Tambah Pesanan</h1>
+                <div class="judul-teks">
+                    <h1>Tambah Pesanan</h1>
+                    <p>Lengkapi data pelanggan dan data pesanan</p>
+                </div>
             </div>
-            <p>Lengkapi data pelanggan dan data pesanan</p>
         </div>
     </section>
 

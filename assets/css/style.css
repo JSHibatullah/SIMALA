@@ -21,7 +21,7 @@ body{
 
     overflow: hidden;
     
-    background-image: url('../img/mesh-gradient.png');
+    background-image: url('../img/mesh-gradient.webp');
     background-size: cover;
     background-position: center; 
 }
@@ -231,6 +231,7 @@ body{
 /* responsive */
 
 @font-face {
+    font-display: swap;
     font-family: 'LogoFont';
     src: url('../fonts/cedar-valley.ttf') format('truetype');
     font-weight: normal;
@@ -275,7 +276,7 @@ body{
    RESPONSIVE LOGIN & SIGNUP
 ========================= */
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
 
     body {
         background: #F3F7FA;
@@ -303,7 +304,7 @@ body{
         padding: 25px 24px 45px;
         gap: 18px;
 
-        background-image: url('../img/mesh-gradient.png');
+        background-image: url('../img/mesh-gradient.webp');
         background-size: cover;
         background-position: center;
 
@@ -439,4 +440,15 @@ body{
     .login-right {
         padding: 30px 18px;
     }
+}
+/* Keep the existing form within narrow screens and mobile keyboards. */
+.login-page > *, .login-form-container { min-width: 0; }
+@media (max-width: 1023px) {
+    .login-left, .login-right { min-width: 0; }
+    .form-group input { font-size: 16px; }
+    .signup-text, .form-header, .welcoming-text { overflow-wrap: anywhere; }
+}
+@media (min-width: 1024px) and (max-height: 650px) {
+    .login-left, .login-right { min-height: 100svh; }
+    .login-right { padding-top: 24px; padding-bottom: 24px; }
 }

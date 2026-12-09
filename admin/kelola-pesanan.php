@@ -17,65 +17,53 @@ if (!in_array($filter, $statusList, true)) {
     $filter = 'Semua';
 }
 
-// Mengambil data pesanan, pelanggan, dan jenis layanan dari view v_kelola_pesanan
-$sql = "SELECT * FROM v_kelola_pesanan
-        WHERE kode_pesanan IS NOT NULL
-        ORDER BY kode_pesanan DESC";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute();
-$pesanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// Menghitung jumlah pesanan per status
-$jumlah = [];
-
-foreach ($statusList as $status) {
-    if ($status === 'Semua') {
-        $jumlah[$status] = count($pesanan);
-    } else {
-        $jumlah[$status] = count(array_filter($pesanan, fn($p) => $p['status_pesanan'] === $status));
-    }
+// Filter and paginate in PostgreSQL instead of transferring every order to PHP.
+$kondisi = [];
+$params = [];
+if ($filter !== 'Semua') {
+    $kondisi[] = 'status_pesanan = :status';
+    $params[':status'] = $filter;
 }
-
-// Filter dan pencarian
-$hasil = array_filter($pesanan, function ($p) use ($filter, $cari, $jenis) {
-    $sesuaiStatus = ($filter === 'Semua' || $p['status_pesanan'] === $filter);
-    $sesuaiJenis = ($jenis === '' || strcasecmp(trim($p['jenis_pesanan']), trim($jenis)) === 0);
-    $kode = 'LD-' . str_pad($p['kode_pesanan'], 3, '0', STR_PAD_LEFT);
-    $namaPelanggan = $p['nama_pelanggan'] ?? '';
-    $jenisLayanan = $p['jenis_layanan'] ?? '';
-    $jenisPesanan = $p['jenis_pesanan'] ?? '';
-    $sesuaiCari = (stripos($kode, trim($cari)) !== false || stripos($namaPelanggan, trim($cari)) !== false || stripos($jenisLayanan, trim($cari)) !== false || stripos($jenisPesanan, trim($cari)) !== false);
-    return $sesuaiStatus && $sesuaiJenis && $sesuaiCari;
-});
-
-// PAGINATION
+if ($jenis !== '') {
+    $kondisi[] = 'LOWER(TRIM(jenis_pesanan)) = LOWER(TRIM(:jenis))';
+    $params[':jenis'] = $jenis;
+}
+if ($cari !== '') {
+    $kondisi[] = "(STRPOS(LOWER('LD-' || CASE
+        WHEN LENGTH(kode_pesanan::text) < 3 THEN LPAD(kode_pesanan::text, 3, '0')
+        ELSE kode_pesanan::text END), LOWER(:cari)) > 0
+        OR STRPOS(LOWER(COALESCE(nama_pelanggan, '')), LOWER(:cari)) > 0
+        OR STRPOS(LOWER(COALESCE(jenis_layanan, '')), LOWER(:cari)) > 0
+        OR STRPOS(LOWER(COALESCE(jenis_pesanan, '')), LOWER(:cari)) > 0)";
+    $params[':cari'] = $cari;
+}
+$where = $kondisi ? implode(' AND ', $kondisi) : 'TRUE';
+$stmtJumlah = $pdo->prepare("SELECT status_pesanan, COUNT(*) AS jumlah,
+    COUNT(*) FILTER (WHERE $where) AS cocok
+    FROM v_kelola_pesanan WHERE kode_pesanan IS NOT NULL
+    GROUP BY status_pesanan");
+$stmtJumlah->execute($params);
+$jumlah = array_fill_keys($statusList, 0);
+$totalData = 0;
+foreach ($stmtJumlah->fetchAll(PDO::FETCH_ASSOC) as $ringkasan) {
+    $jumlah['Semua'] += (int) $ringkasan['jumlah'];
+    $jumlah[$ringkasan['status_pesanan'] ?? ''] = (int) $ringkasan['jumlah'];
+    $totalData += (int) $ringkasan['cocok'];
+}
 $batas = 10;
-
-// Menghitung jumlah data setelah filter dan pencarian
-$totalData = count($hasil);
-
-// Menghitung jumlah halaman
 $totalHalaman = (int) ceil($totalData / $batas);
-
-// Mengambil nomor halaman dari URL
-$halaman = isset($_GET['halaman']) ? (int) $_GET['halaman'] : 1;
-
-// Memastikan nomor halaman tidak kurang dari 1
-if ($halaman < 1) {
-    $halaman = 1;
-}
-
-// Memastikan halaman tidak melebihi jumlah halaman
-if ($totalHalaman > 0 && $halaman > $totalHalaman) {
-    $halaman = $totalHalaman;
-}
-
-// Menghitung posisi awal data
+$halaman = max(1, min((int) ($_GET['halaman'] ?? 1), max(1, $totalHalaman)));
 $offset = ($halaman - 1) * $batas;
-
-// Mengambil maksimal 10 pesanan untuk ditampilkan
-$hasil = array_slice(array_values($hasil), $offset, $batas);
+$stmt = $pdo->prepare("SELECT * FROM v_kelola_pesanan
+    WHERE kode_pesanan IS NOT NULL AND ($where)
+    ORDER BY kode_pesanan DESC LIMIT :batas OFFSET :offset");
+foreach ($params as $namaParam => $nilai) {
+    $stmt->bindValue($namaParam, $nilai, PDO::PARAM_STR);
+}
+$stmt->bindValue(':batas', $batas, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$hasil = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Memanggil header dan sidebar
 include 'includes/header.php';

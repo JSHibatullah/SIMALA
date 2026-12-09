@@ -50,6 +50,7 @@ a {
 }
 
 @font-face {
+    font-display: swap;
     font-family: 'LogoFont';
     src: url('../fonts/cedar-valley.ttf') format('truetype');
     font-weight: normal;
@@ -561,6 +562,9 @@ a {
     color: #526575;
     font-size: 14px;
 }
+
+.halaman-tambah .judul-dengan-panah { align-items: flex-start; }
+.halaman-tambah .judul-teks { min-width: 0; }
 
 /* Kartu utama */
 .halaman-tambah .form-pesanan-card {
@@ -4440,4 +4444,39 @@ button.btn-edit-pelanggan:hover {
     text-decoration: none;
     color: #333;
     font-size: 14px;
+}
+/* Responsive sizing keeps the established colors and components. */
+.main-content, .main-content > *, .detail-grid > *, .dashboard-grid > * { min-width: 0; }
+.sidebar { overflow-y: auto; }
+.form-group input, .form-group select, .form-group textarea { max-width: 100%; }
+.tabel-responsive, .table-responsive, .tabel-layanan-wrapper { min-width: 0; -webkit-overflow-scrolling: touch; }
+.modal-overlay { padding: 16px; }
+.modal-pembayaran, .modal-pelanggan, .modal-layanan { max-height: calc(100dvh - 32px); }
+.pagination, .pagination-tombol { flex-wrap: wrap; }
+@media (max-width: 1000px) {
+    .form-filter-laporan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .edit-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+    .sidebar { overflow: visible; }
+    .main-content { max-width: 100%; }
+    .status-operasional, .status-control, .card-heading, .judul-riwayat { flex-wrap: wrap; }
+    .status-info, .status-info > div, .daftar-info { min-width: 0; }
+    .status-info p, .daftar-info h4 { overflow-wrap: anywhere; }
+    .form-filter-laporan, .edit-info-grid, .edit-detail-grid, .ringkasan-grid { grid-template-columns: minmax(0, 1fr); }
+    .form-cari-riwayat, .pencarian-pelanggan { width: 100%; max-width: 100%; }
+    .edit-buttons, .modal-actions, .aksi-modal-pelanggan, .modal-footer { flex-wrap: wrap; }
+    .form-group input, .form-group select, .form-group textarea, .edit-input, .input-filter input, .input-filter select { font-size: 16px; }
+    .kartu-pesanan, .kartu-tabel-pelanggan, .riwayat-transaksi { min-width: 0; }
+    .progress-item { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+    .dashboard-statistik, .laporan-statistik, .akses-grid { grid-template-columns: minmax(0, 1fr); }
+    .statistik-card { min-width: 0; }
+    .status-control { gap: 8px; }
+}
+
+@media (max-width: 768px) {
+    .statistik-card > div:last-child { min-width: 0; }
+    .statistik-card h3 { font-size: clamp(14px, 3.8vw, 20px); overflow-wrap: anywhere; }
 }

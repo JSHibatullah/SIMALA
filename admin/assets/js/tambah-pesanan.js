@@ -222,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const noHp = document.getElementById('noHp');
     const alamat = document.getElementById('alamat');
 
+    if (!inputCari || !inputId || !hasilPelanggan || !noHp || !alamat) return;
     const semuaPelanggan = hasilPelanggan.querySelectorAll('.item-pelanggan');
 
     inputCari.addEventListener('input', function () {

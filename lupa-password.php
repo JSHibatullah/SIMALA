@@ -3,18 +3,17 @@ $pesan = $_GET['pesan'] ?? '';
 $status = $_GET['status'] ?? '';
 ?>
 
+<?php require_once __DIR__ . '/includes/assets.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="assets/img/favicon-simala.png?v=2">
+    <link rel="icon" type="image/png" href="<?= simala_asset('img/favicon-64.png') ?>">
     <title>SI-MALA - LUPA PASSWORD</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="preload" href="<?= simala_asset('fonts/inter-latin-variable.woff2') ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?= simala_asset('dist/app.css') ?>">
+    <link rel="stylesheet" href="<?= simala_asset('dist/auth.css') ?>">
 </head>
 <body>
 
