@@ -11,17 +11,16 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/admin.css">
-
-    <!-- Icon -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="assets/js/all.js"></script>
 </head>
 <body>
-
-    <!-- HEADER -->
     <header class="topbar">
         <button type="button" class="hamburger" id="hamburger">
             <i data-lucide="menu"></i>
         </button>
         <div class="logo">Si-Mala</div>
     </header>
+    <script src="assets/js/sidebar.js"></script>
+</body>
+</html>
