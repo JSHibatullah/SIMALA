@@ -8,13 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <main class="login-page flex min-h-screen flex-col lg:flex-row">
-
     <!-- left side -->
     <section class="login-left hidden lg:flex lg:w-1/2 relative">
         <div class="brand flex items-center gap-3">
@@ -25,12 +23,9 @@
             <h1>Laundry kamu, <br>kami bantu urus 🧺</h1>
             <p>Mulai dari penjemputan hingga<br>laundry siap kembali.</p>   
         </div>
-        
-       
     </section>
 
     <!-- right side -->
-
     <section class="login-right w-full lg:w-1/2 min-h-screen flex items-center justify-center" >
         <div class="login-form-container w-full">
             <div class="form-header text-center">
@@ -58,24 +53,20 @@
 
                 <!-- option -->
                 <div class="form-option flex items-center justify-between">
-                    
                 <label class="remember flex items-center gap-2">
                     <input type="checkbox" name="remember">
                     <span>Ingat saya</span>
                 </label>
-
                     <a href="#">Lupa Kata Sandi?</a>
                 </div>
 
                 <!-- button -->
                 <button type="submit" class="login-button w-full">Masuk</button>
             </form>
-
             <p class="signup-text text-center">Belum punya akun?<a href="signup.php"> Daftar Sekarang</a>
             </p>
         </div>
     </section>
-    
 </main>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="assets/js/login-signup.js"></script>

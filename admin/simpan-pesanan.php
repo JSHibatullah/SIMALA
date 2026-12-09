@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . '/../includes/koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -73,8 +72,7 @@ try {
         $idLayanan = $item['id_layanan'] ?? 0;
         $jumlah = $item['jumlah'] ?? 0;
         if (!filter_var($idLayanan, FILTER_VALIDATE_INT) ||!is_numeric($jumlah) ||
-            (float)$jumlah <= 0
-        ) {
+            (float)$jumlah <= 0) {
             throw new Exception('Data layanan atau jumlah tidak valid.');
         }
         $stmtLayanan->execute([$idLayanan]);

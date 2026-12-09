@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/koneksi.php';
 if (isset($_POST['hapus_layanan'])) {
     $id = $_POST['id_layanan'];
     if (filter_var($id, FILTER_VALIDATE_INT) !== false) {
+
         // Cek apakah layanan sudah digunakan dalam pesanan
         $sqlCek = "SELECT COUNT(*)
                    FROM detail_pesanan
@@ -14,10 +15,12 @@ if (isset($_POST['hapus_layanan'])) {
         $stmtCek = $pdo->prepare($sqlCek);
         $stmtCek->execute([':id' => $id]);
         $jumlahPesanan = $stmtCek->fetchColumn();
+
         if ($jumlahPesanan > 0) {
             header("Location: kelola-layanan.php?status=dipakai");
             exit;
         } else {
+
             // Hapus layanan jika belum pernah digunakan
             $sqlHapus = "DELETE FROM layanan
                          WHERE id_layanan = :id";
@@ -43,8 +46,7 @@ if (isset($_POST['update_layanan'])) {
         in_array($satuan, ['kg', 'pcs'], true) &&
         is_numeric($estimasi) &&
         (float) $estimasi > 0 &&
-        (float) $estimasi == (int) $estimasi
-    ) {
+        (float) $estimasi == (int) $estimasi) {
         $sql = "UPDATE layanan
                 SET jenis_layanan = :jenis,
                     harga_per_layanan = :harga,
@@ -109,10 +111,7 @@ include 'includes/sidebar.php';
             <h1>Kelola Layanan</h1>
             <p>Kelola daftar layanan dan harga laundry Si-Mala</p>
         </div>
-        <button
-            type="button"
-            class="btn-tambah-layanan"
-            id="bukaModalLayanan">
+        <button type="button" class="btn-tambah-layanan" id="bukaModalLayanan">
             <span>+</span> Tambah Layanan
         </button>
     </section>
@@ -121,13 +120,9 @@ include 'includes/sidebar.php';
         <?php if (count($layanan) > 0) : ?>
             <?php if (isset($_GET['status'])) : ?>
             <?php if ($_GET['status'] === 'berhasil') : ?>
-                <script>
-                    alert('Layanan berhasil dihapus!');
-                </script>
+                <script>alert('Layanan berhasil dihapus!'); </script>
             <?php elseif ($_GET['status'] === 'dipakai') : ?>
-                <script>
-                    alert('Layanan tidak dapat dihapus karena sudah digunakan dalam pesanan!');
-                </script>
+                <script>alert('Layanan tidak dapat dihapus karena sudah digunakan dalam pesanan!'); </script>
             <?php endif; ?>
         <?php endif; ?>
         
@@ -147,14 +142,14 @@ include 'includes/sidebar.php';
                             echo htmlspecialchars($data['estimasi_hari']) . ' hari';
                         } ?>
                         </p>
+
                     <button
                         type="button" class="btn-pesan-layanan btn-edit-layanan"
                         data-id="<?= htmlspecialchars((string) $data['id_layanan']) ?>"
                         data-nama="<?= htmlspecialchars($data['jenis_layanan'], ENT_QUOTES, 'UTF-8') ?>"
                         data-harga="<?= htmlspecialchars((string) $data['harga_per_layanan']) ?>"
                         data-satuan="<?= htmlspecialchars($data['satuan']) ?>"
-                        data-estimasi="<?= htmlspecialchars((string) $data['estimasi_hari']) ?>"
-                    >
+                        data-estimasi="<?= htmlspecialchars((string) $data['estimasi_hari']) ?>">
                         Edit Layanan
                     </button>
                 </div>
@@ -181,20 +176,11 @@ include 'includes/sidebar.php';
         <form method="POST">
             <div class="form-group">
                 <label>Nama Layanan</label>
-                <input
-                    type="text"
-                    name="jenis_layanan"
-                    placeholder="Contoh: Cuci Setrika"
-                    required>
+                <input type="text" name="jenis_layanan" placeholder="Contoh: Cuci Setrika" required>
             </div>
             <div class="form-group">
                 <label>Harga</label>
-                <input
-                    type="number"
-                    name="harga_per_layanan"
-                    placeholder="Contoh: 6000"
-                    min="1"
-                    required>
+                <input type="number" name="harga_per_layanan" placeholder="Contoh: 6000" min="1" required>
             </div>
             <div class="form-group">
                 <label>Satuan</label>
@@ -207,24 +193,11 @@ include 'includes/sidebar.php';
             </div>
             <div class="form-group">
                 <label>Estimasi Hari</label>
-                <input
-                    type="number"
-                    name="estimasi_hari"
-                    placeholder="Contoh: 3"
-                    min="1"
-                    required>
+                <input type="number" name="estimasi_hari" placeholder="Contoh: 3" min="1" required>
             </div>
             <div class="modal-footer">
-                <button type="button"
-                    class="btn-batal"
-                    id="batalModalLayanan">
-                    Batal
-                </button>
-                <button type="submit"
-                    name="tambah_layanan"
-                    class="btn-simpan">
-                    Simpan Layanan
-                </button>
+                <button type="button" class="btn-batal" id="batalModalLayanan">Batal</button>
+                <button type="submit" name="tambah_layanan" class="btn-simpan">Simpan Layanan</button>
             </div>
         </form>
     </div>
@@ -247,20 +220,11 @@ include 'includes/sidebar.php';
             <input type="hidden" name="id_layanan" id="edit_id_layanan">
             <div class="form-group">
                 <label>Nama Layanan</label>
-                <input
-                    type="text"
-                    name="jenis_layanan"
-                    id="edit_jenis_layanan"
-                    required>
+                <input type="text" name="jenis_layanan" id="edit_jenis_layanan" required>
             </div>
             <div class="form-group">
                 <label>Harga</label>
-                <input
-                    type="number"
-                    name="harga_per_layanan"
-                    id="edit_harga"
-                    min="1"
-                    required>
+                <input type="number" name="harga_per_layanan" id="edit_harga" min="1" required>
             </div>
             <div class="form-group">
                 <label>Satuan</label>
@@ -272,41 +236,19 @@ include 'includes/sidebar.php';
             </div>
             <div class="form-group">
                 <label>Estimasi Hari</label>
-                <input
-                    type="number"
-                    name="estimasi_hari"
-                    id="edit_estimasi"
-                    min="1"
-                    required>
+                <input type="number" name="estimasi_hari" id="edit_estimasi" min="1" required>
             </div>
             <div class="modal-footer">
-                <button type="submit"
-                    name="hapus_layanan"
-                    class="btn-hapus"
-                    formnovalidate
-                    onclick="return confirm('Yakin ingin menghapus layanan ini?')">
-                    Hapus Layanan
-                </button>
-                <button type="button"
-                    class="btn-batal"
-                    id="batalModalEdit">
-                    Batal
-                </button>
-                <button type="submit"
-                    name="update_layanan"
-                    class="btn-simpan">
-                    Simpan Perubahan
-                </button>
+                <button type="submit" name="hapus_layanan" class="btn-hapus" formnovalidate onclick="return confirm('Yakin ingin menghapus layanan ini?')">Hapus Layanan</button>
+                <button type="button" class="btn-batal" id="batalModalEdit">Batal</button>
+                <button type="submit" name="update_layanan" class="btn-simpan">Simpan Perubahan</button>
             </div>
         </form>
     </div>
 </div>
-
 <script src="assets/js/kelola-layanan.js"></script>
-
 <script>
     lucide.createIcons();
 </script>
-
 </body>
 </html>

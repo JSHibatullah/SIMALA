@@ -1,7 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
-
     const modalLayanan = document.getElementById('modalLayanan');
-
     const bukaModal = document.getElementById('bukaModalLayanan');
     const tutupModal = document.getElementById('tutupModalLayanan');
     const batalModal = document.getElementById('batalModalLayanan');
@@ -66,9 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Menampilkan modal
             modalEdit.classList.add('aktif');
-
         });
-
     });
 
     // Menutup modal melalui tombol X
@@ -93,5 +89,4 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-
 });

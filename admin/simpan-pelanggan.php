@@ -1,15 +1,12 @@
 <?php
-function tambahPelanggan(PDO $pdo, array $data): array
-{
+function tambahPelanggan(PDO $pdo, array $data): array {
     $nama = trim($data['nama'] ?? '');
     $no_hp = trim($data['no_hp'] ?? '');
     $alamat = trim($data['alamat'] ?? '');
     $email = trim($data['email'] ?? '');
 
     if ($nama === '' || $no_hp === '' || $email === '') {
-        throw new InvalidArgumentException(
-            'Nama, nomor WhatsApp, dan email wajib diisi.'
-        );
+        throw new InvalidArgumentException('Nama, nomor WhatsApp, dan email wajib diisi.');
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -27,31 +24,20 @@ function tambahPelanggan(PDO $pdo, array $data): array
     }
 
     // Cek email
-    $cekEmail = $pdo->prepare(
-        "SELECT id_user FROM users WHERE LOWER(email) = LOWER(:email)"
-    );
-
+    $cekEmail = $pdo->prepare("SELECT id_user FROM users WHERE LOWER(email) = LOWER(:email)");
     $cekEmail->execute([':email' => $email]);
 
     if ($cekEmail->fetch()) {
-        throw new InvalidArgumentException(
-            'Email sudah terdaftar. Gunakan email lain.'
-        );
+        throw new InvalidArgumentException('Email sudah terdaftar. Gunakan email lain.');
     }
 
     // Password sementara
     $passwordSementara = 'Mala' . random_int(1000, 9999);
-
-    $passwordHash = password_hash(
-        $passwordSementara,
-        PASSWORD_DEFAULT
-    );
+    $passwordHash = password_hash($passwordSementara, PASSWORD_DEFAULT);
 
     // Simpan pelanggan
-    $sql = "INSERT INTO users
-                (nama_user, email, password, role, no_hp, alamat)
-            VALUES
-                (:nama, :email, :password, 'Pelanggan', :no_hp, :alamat)
+    $sql = "INSERT INTO users (nama_user, email, password, role, no_hp, alamat)
+            VALUES (:nama, :email, :password, 'Pelanggan', :no_hp, :alamat)
             RETURNING id_user";
 
     $stmt = $pdo->prepare($sql);

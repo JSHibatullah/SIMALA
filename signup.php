@@ -9,11 +9,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
-
 </head>
 <body>
-    <main class="login-page flex min-h-screen flex-col lg:flex-row">
 
+    <main class="login-page flex min-h-screen flex-col lg:flex-row">
     <!-- left side -->
     <section class="login-left hidden lg:flex lg:w-1/2 relative">
         <div class="brand flex items-center gap-3">
@@ -24,12 +23,9 @@
             <h1>Laundry kamu, <br>kami bantu urus 🧺</h1>
             <p>Mulai dari penjemputan hingga<br>laundry siap kembali.</p>   
         </div>
-        
-       
     </section>
 
     <!-- right side -->
-
     <section class="login-right w-full lg:w-1/2 min-h-screen flex items-center justify-center" >
         <div class="login-form-container w-full">
             <div class="form-header text-center">
@@ -38,15 +34,13 @@
             </div>
 
             <form action="proses/signup_process.php" method="POST">
-               
-
-                <!-- password -->
+                <!-- nama pelanggan -->
                 <div class="form-group">
                     <label for="nama">Nama Pelanggan</label>
                     <input type="text" id="nama" name="nama" placeholder="Masukkan nama kamu" required>
                 </div>
 
-                <!-- password -->
+                <!-- no hp -->
                 <div class="form-group">
                     <label for="no_hp">No. WhatsApp</label>
                     <input type="text" id="no_hp" name="no_hp" placeholder="Masukkan no WhatsApp kamu" required>
@@ -75,12 +69,10 @@
                 <!-- button -->
                 <button type="submit" class="login-button w-full">Masuk</button>
             </form>
-
             <p class="signup-text text-center">Sudah punya akun?<a href="login.php"> Masuk Sekarang</a>
             </p>
         </div>
     </section>
-    
 </main>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="assets/js/login-signup.js"></script>

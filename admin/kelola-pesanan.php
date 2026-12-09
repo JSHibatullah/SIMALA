@@ -45,8 +45,7 @@ $hasil = array_filter($pesanan, function ($p) use ($filter, $cari, $jenis) {
     $namaPelanggan = $p['nama_pelanggan'] ?? '';
     $jenisLayanan = $p['jenis_layanan'] ?? '';
     $jenisPesanan = $p['jenis_pesanan'] ?? '';
-    $sesuaiCari = (stripos($kode, trim($cari)) !== false || stripos($namaPelanggan, trim($cari)) !== false || 
-                stripos($jenisLayanan, trim($cari)) !== false || stripos($jenisPesanan, trim($cari)) !== false);
+    $sesuaiCari = (stripos($kode, trim($cari)) !== false || stripos($namaPelanggan, trim($cari)) !== false || stripos($jenisLayanan, trim($cari)) !== false || stripos($jenisPesanan, trim($cari)) !== false);
     return $sesuaiStatus && $sesuaiJenis && $sesuaiCari;
 });
 

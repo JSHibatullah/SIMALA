@@ -5,8 +5,8 @@ require_once __DIR__ . '/../includes/koneksi.php';
 
 // Mengambil ID dari URL
 $id_pesanan = $_GET['id_pesanan'] ?? '';
-// Jika pesanan tidak ditemukan
 
+// Jika pesanan tidak ditemukan
 if (empty($id_pesanan)) {
     die("Pesanan tidak ditemukan.");
 }
@@ -26,14 +26,14 @@ if (!in_array($halamanKembali, $halamanYangDiizinkan)) {
 // Mengambil data pesanan dan pelanggan
 $sql = "SELECT p.*, u.nama_user, u.no_hp, u.email, u.alamat AS alamat_pelanggan
     FROM pesanan p
-    JOIN users u
-        ON p.id_user = u.id_user
+    JOIN users u ON p.id_user = u.id_user
     WHERE p.id_pesanan = :id_pesanan
 ";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute(['id_pesanan' => $id_pesanan]);
 $pesanan = $stmt->fetch();
+
 if (!$pesanan) {
     die("Data pesanan dengan ID $id_pesanan tidak ditemukan.");
 }
@@ -41,8 +41,7 @@ if (!$pesanan) {
 // Mengambil rincian layanan
 $sqlDetail = "SELECT l.jenis_layanan, l.harga_per_layanan, l.satuan, d.jumlah, d.subtotal
     FROM detail_pesanan d
-    JOIN layanan l
-        ON d.id_layanan = l.id_layanan
+    JOIN layanan l ON d.id_layanan = l.id_layanan
     WHERE d.id_pesanan = :id_pesanan
 ";
 
@@ -134,7 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['metode_pembayaran'], 
 //lanjut proses lewat button 
 if (isset($_POST['lanjut_proses'])){
     $status_skrg = ucfirst(strtolower(trim($pesanan['status_pesanan'])));
-
     if ($pesanan['jenis_pesanan'] === 'Antar-Jemput'){
         $urutan_status = ['Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar'];
     } else{
@@ -151,7 +149,7 @@ if (isset($_POST['lanjut_proses'])){
              $pesan = "Pesanan belum dapat diantar karena pembayaran belum lunas. Silakan konfirmasi pembayaran terlebih dahulu.";
         } else{
             try {
-                 // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
+                // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
                 $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan";
                 $stmtUpdate = $pdo->prepare($sqlUpdate);
                 $stmtUpdate->execute([
@@ -184,8 +182,6 @@ if (isset($_POST['lanjut_proses'])){
                          $e->getMessage();
             }
         }
-
-
     } else{
         $pesan = "Pesanan sudah mencapai proses terakhir";
     }
@@ -221,7 +217,6 @@ $linkWA = "https://wa.me/{$noHpWA}?text=" . urlencode($pesanWA);
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
-
 ?>
 
 <main class="main-content halaman-detail">
@@ -233,10 +228,7 @@ include 'includes/sidebar.php';
                     class="btn-kembali">
                     <span class="panah-kembali">&lsaquo;</span>
                 </a>
-
-                <h1>
-                    Detail Pesanan #<?= htmlspecialchars($pesanan['id_pesanan']) ?>
-                </h1>
+                <h1>Detail Pesanan #<?= htmlspecialchars($pesanan['id_pesanan']) ?></h1>
             </div>
             <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
@@ -260,8 +252,7 @@ include 'includes/sidebar.php';
             <p>
                 <?= htmlspecialchars($pesanan['jenis_pesanan']) ?>
                 <span>•</span>
-                <?= !empty($pesanan['tgl_masuk'])
-                    ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-' ?>
+                <?= !empty($pesanan['tgl_masuk']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-' ?>
             </p>
         </div>
     </section>
@@ -320,44 +311,27 @@ include 'includes/sidebar.php';
             </div>
 
             <?php if (!$bolehLanjut) : ?>
-            <button
-                type="button"
-                class="btn-lanjut-proses btn-disabled"
-                onclick="document.getElementById('modalPembayaranBelumLunas').classList.add('aktif')"
-            >
-                Lanjut Proses →
-            </button>
+            <button type="button" class="btn-lanjut-proses btn-disabled" onclick="document.getElementById('modalPembayaranBelumLunas').classList.add('aktif')">Lanjut Proses →</button>
 
             <?php else : ?>
             <form method="POST">
-                 <input type="hidden" name="from" value="<?= htmlspecialchars($halamanKembali) ?>">
-                <button
-                    type="submit"
-                    name="lanjut_proses"
-                    class="btn-lanjut-proses"
-                >
-                    Lanjut Proses →
-                </button>
+                <input type="hidden" name="from" value="<?= htmlspecialchars($halamanKembali) ?>">
+                <button type="submit" name="lanjut_proses" class="btn-lanjut-proses">Lanjut Proses →</button>
             </form>
             <?php endif; ?>
 
             <?php if ($status === 'Selesai') : ?>
-                <a href="<?= htmlspecialchars($linkWA) ?>"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-kirim-wa">
+                <a href="<?= htmlspecialchars($linkWA) ?>" target="_blank" rel="noopener noreferrer" class="btn-kirim-wa">
                     <i data-lucide="message-circle"></i>
                     Kirim Notifikasi WhatsApp
                 </a>
             <?php endif; ?>
-
         </section>
 
         <!-- Pembayaran -->
         <section class="kartu-detail">
             <div class="judul-kartu">
                 <h3>Pembayaran</h3>
-
                 <span class="<?= strtolower($pembayaran['status_pembayaran'] ?? 'belum lunas') === 'lunas' ? 'status-lunas' : 'status-belum-lunas' ?>">
                     <?= htmlspecialchars($pembayaran['status_pembayaran'] ?? 'Belum Lunas') ?>
                 </span>
@@ -365,24 +339,17 @@ include 'includes/sidebar.php';
 
             <div class="baris-info">
                 <span>Total</span>
-                <strong>
-                    Rp<?= number_format((float)($pembayaran['total_harga'] ?? 0), 0, ',', '.') ?>
-                </strong>
+                <strong>Rp<?= number_format((float)($pembayaran['total_harga'] ?? 0), 0, ',', '.') ?></strong>
             </div>
 
             <div class="baris-info">
                 <span>Tanggal Bayar</span>
-                <strong><?= !empty($pembayaran['tanggal_bayar'])
-                            ? date('Y-m-d H.i', strtotime($pembayaran['tanggal_bayar'])) : '-'?>
-                </strong>
+                <strong><?= !empty($pembayaran['tanggal_bayar']) ? date('Y-m-d H.i', strtotime($pembayaran['tanggal_bayar'])) : '-'?></strong>
             </div>
 
             <div class="baris-info">
                 <span>Metode Pembayaran</span>
-                <strong><?= ($pembayaran['status_pembayaran'] ?? '') === 'Lunas'
-                            ? htmlspecialchars($pembayaran['metode_pembayaran'] ?? '-')
-                            : '-' ?>
-                </strong>
+                <strong><?= ($pembayaran['status_pembayaran'] ?? '') === 'Lunas' ? htmlspecialchars($pembayaran['metode_pembayaran'] ?? '-') : '-' ?></strong>
             </div>
 
             <?php if (!$sudahLunas): ?>
@@ -390,9 +357,7 @@ include 'includes/sidebar.php';
                     Kelola Pembayaran
                 </button>
             <?php else: ?>
-                <button type="button" class="btn-kelola-pembayaran" disabled>
-                    Pembayaran Sudah Lunas
-                </button>
+                <button type="button" class="btn-kelola-pembayaran" disabled>Pembayaran Sudah Lunas</button>
             <?php endif; ?>
         </section>
 
@@ -403,10 +368,7 @@ include 'includes/sidebar.php';
             <?php foreach ($detailLayanan as $layanan): ?>
                 <div class="item-layanan">
                     <div class="info-layanan">
-                        <strong>
-                            <?= htmlspecialchars($layanan['jenis_layanan']) ?>
-                        </strong>
-
+                        <strong><?= htmlspecialchars($layanan['jenis_layanan']) ?></strong>
                         <span>
                             <?= $layanan['satuan'] === 'pcs'
                                 ? number_format((float) $layanan['jumlah'], 0, '.', '')
@@ -415,40 +377,26 @@ include 'includes/sidebar.php';
                             <?= number_format((float)$layanan['harga_per_layanan'], 0, ',', '.') ?>
                         </span>
                     </div>
-
-                    <strong>
-                        Rp<?= number_format((float)($layanan['subtotal'] ?? 0), 0, ',', '.') ?>
-                    </strong>
+                    <strong>Rp<?= number_format((float)($layanan['subtotal'] ?? 0), 0, ',', '.') ?></strong>
                 </div>
-
             <?php endforeach; ?>
 
             <div class="total-bayar">
                 <strong>Total Bayar</strong>
-                <strong>
-                    Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?>
-                </strong>
+                <strong>Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?></strong>
             </div>
 
             <?php if ($pesananSudahLunas) : ?>
-                <button type="button" id="btnKelolaPesanan" class="btn-kelola-pembayaran">
-                    Kelola Rincian Pesanan
-                </button>
+                <button type="button" id="btnKelolaPesanan" class="btn-kelola-pembayaran">Kelola Rincian Pesanan</button>
             <?php else : ?>
-                <a href="edit-pesanan.php?id_pesanan=<?= $id_pesanan ?>"
-                class="btn-kelola-pembayaran">
-                    Kelola Rincian Pesanan
-                </a>
+                <a href="edit-pesanan.php?id_pesanan=<?= $id_pesanan ?>" class="btn-kelola-pembayaran">Kelola Rincian Pesanan</a>
             <?php endif; ?>
         </section>
 
         <!-- Informasi berdasarkan jenis pesanan -->
         <section class="kartu-detail kartu-info-pesanan">
-
             <?php if ($pesanan['jenis_pesanan'] === 'Antar-Jemput') : ?>
-
                 <h3>Informasi Pengantaran</h3>
-
                 <div class="baris-info">
                     <span>Alamat</span>
                     <strong><?= htmlspecialchars($pesanan['alamat_antar_jemput']) ?></strong>
@@ -456,36 +404,27 @@ include 'includes/sidebar.php';
 
                 <div class="baris-info">
                     <span>Jadwal Jemput</span>
-                    <strong>
-                        <?= !empty($pesanan['tgl_penjemputan'])
-                            ? date('Y-m-d H.i', strtotime($pesanan['tgl_penjemputan']))
-                            : '-' ?>
-                    </strong>
+                    <strong><?= !empty($pesanan['tgl_penjemputan']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_penjemputan'])) : '-' ?></strong>
                 </div>
 
                 <div class="baris-info">
                     <span>Estimasi Antar</span>
                     <strong><?= htmlspecialchars($pesanan['estimasi_selesai'] ?? '-') ?></strong>
                 </div>
-
             <?php else : ?>
 
                 <h3>Informasi Pesanan</h3>
-
                 <div class="baris-info">
                     <span>Tanggal Masuk</span>
-                    <strong><?= !empty($pesanan['tgl_masuk'])
-                                ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-'  ?></strong>
+                    <strong><?= !empty($pesanan['tgl_masuk']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-'  ?></strong>
                 </div>
 
                 <div class="baris-info">
                     <span>Estimasi Selesai</span>
                     <strong><?= htmlspecialchars($pesanan['estimasi_selesai']??'-') ?></strong>
                 </div>
-
             <?php endif; ?>
         </section>
-
     </div>
     
     <!-- MODAL PESANAN SUDAH LUNAS -->
@@ -503,10 +442,7 @@ include 'includes/sidebar.php';
                     Jika ingin menambahkan pesanan silakan membuat pesanan baru
                 </p>
 
-                <button type="button" class="btn-modal-mengerti" id="btnMengertiLunas">
-                    Mengerti
-                </button>
-            
+                <button type="button" class="btn-modal-mengerti" id="btnMengertiLunas">Mengerti</button>
             </div>
         </div>
     <?php endif; ?>
@@ -524,22 +460,12 @@ include 'includes/sidebar.php';
                 Pesanan belum dapat dilanjutkan karena pembayaran belum lunas.<br>
                 Silakan kirimkan pesan konfirmasi pembayaran ke pelanggan terlebih dahulu.
             </p>
-
-            <button
-                type="button"
-                class="btn-modal-mengerti"
-                onclick="document.getElementById('modalPembayaranBelumLunas').classList.remove('aktif')"
-            >
-                Mengerti
-            </button>
+            <button type="button" class="btn-modal-mengerti" onclick="document.getElementById('modalPembayaranBelumLunas').classList.remove('aktif')">Mengerti</button>
         </div>
     </div>
 
     <!-- MODAL KELOLA PEMBAYARAN -->
-    <div class="modal-overlay"
-        id="modalPembayaran"
-        data-total="<?= (int) $pesanan['total_harga'] ?>">
-
+    <div class="modal-overlay" id="modalPembayaran" data-total="<?= (int) $pesanan['total_harga'] ?>">
         <div class="modal-pembayaran">
 
             <!-- Judul modal -->
@@ -556,25 +482,18 @@ include 'includes/sidebar.php';
                     <div class="ringkasan-grid">
                         <div>
                             <span>Kode Pesanan</span>
-                            <strong>
-                                #<?= htmlspecialchars($pesanan['id_pesanan']) ?>
-                            </strong>
+                            <strong>#<?= htmlspecialchars($pesanan['id_pesanan']) ?></strong>
                         </div>
 
                         <div>
                             <span>Nama Pelanggan</span>
-                            <strong>
-                                <?= htmlspecialchars($pesanan['nama_user']) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars($pesanan['nama_user']) ?></strong>
                         </div>
 
                         <div>
                             <span>Total Tagihan</span>
-                            <strong>
-                                Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?>
-                            </strong>
+                            <strong>Rp<?= number_format((float)($pesanan['total_harga'] ?? 0), 0, ',', '.') ?></strong>
                         </div>
-
                     </div>
                 </div>
 
@@ -585,64 +504,36 @@ include 'includes/sidebar.php';
                     <div class="pilihan-metode">
 
                         <label>
-                            <input type="radio" name="metode_pembayaran"
-                                value="Cash" checked>
+                            <input type="radio" name="metode_pembayaran" value="Cash" checked>
                             <span>Cash</span>
                         </label>
 
                         <label>
-                            <input type="radio" name="metode_pembayaran"
-                                value="Transfer Bank">
+                            <input type="radio" name="metode_pembayaran" value="Transfer Bank">
                             <span>Transfer Bank</span>
                         </label>
-
                     </div>
                 </div>
 
                 <!-- Jumlah pembayaran -->
                 <div class="form-modal">
-                    <label for="jumlahDibayar" class="label-modal">
-                        Jumlah Dibayar
-                    </label>
-
+                    <label for="jumlahDibayar" class="label-modal">Jumlah Dibayar</label>
                     <div class="input-rupiah">
                         <span>Rp</span>
-
-                        <input
-                            type="number"
-                            id="jumlahDibayar"
-                            name="jml_dibayar"
-                            min="1"
-                            max="<?= (int) $pesanan['total_harga'] ?>"
-                            value="<?= (int) $pesanan['total_harga'] ?>"
-                            required
-                        >
+                        <input type="number" id="jumlahDibayar" name="jml_dibayar" min="1" max="<?= (int) $pesanan['total_harga'] ?>" value="<?= (int) $pesanan['total_harga'] ?>" required>
                     </div>
-
                     <small id="pesanPembayaran" class="pesan-pembayaran"></small>
                 </div>
 
                 <!-- Tombol modal -->
                 <div class="modal-actions">
-
-                    <button type="button" class="btn-modal-batal"
-                            id="tutupModalPembayaran">
-                        Batal
-                    </button>
-
-                    <button type="submit" class="btn-modal-simpan">
-                        Simpan Pembayaran
-                    </button>
-
+                    <button type="button" class="btn-modal-batal" id="tutupModalPembayaran">Batal</button>
+                    <button type="submit" class="btn-modal-simpan">Simpan Pembayaran</button>
                 </div>
-
             </form>
-
         </div>
     </div>
 </main>
-
 <script src="assets/js/detail-pesanan.js"></script>
-
 </body>
 </html>

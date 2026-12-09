@@ -17,27 +17,21 @@ require_once __DIR__ . '/simpan-pelanggan.php';
 
 // ===== PROSES TAMBAH PELANGGAN =====
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) {
-
     try {
         $hasil = tambahPelanggan($pdo, $_POST);
-
         $_SESSION['linkWhatsApp'] = $hasil['linkWhatsApp'];
         $_SESSION['suksesPelanggan'] = 'Pelanggan berhasil ditambahkan.';
-
         header('Location: data-pelanggan.php?berhasil=tambah');
         exit;
 
     } catch (InvalidArgumentException $e) {
         $_SESSION['errorPelanggan'] = $e->getMessage();
-
         header('Location: data-pelanggan.php');
         exit;
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-
         $_SESSION['errorPelanggan'] = 'Terjadi kesalahan database saat menambahkan pelanggan.';
-
         header('Location: data-pelanggan.php');
         exit;
     }
@@ -46,7 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) 
 // ==========================================
 // TAMPIL DATA PELANGGAN
 // ==========================================
-
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Data Pelanggan";
 $active_page = "data-pelanggan";
@@ -67,9 +60,7 @@ if ($halaman < 1) {
 // ==========================================
 // KONDISI PENCARIAN
 // ==========================================
-
-$where = "WHERE u.role = 'Pelanggan'
-            AND EXISTS (
+$where = "WHERE u.role = 'Pelanggan' AND EXISTS (
                 SELECT 1 
                 FROM pesanan p 
                 WHERE p.id_user = u.id_user 
@@ -95,19 +86,16 @@ if ($cari !== '') {
 // ==========================================
 // MENGHITUNG HASIL PENCARIAN
 // ==========================================
-
 $sqlCount = "SELECT COUNT(*)
              FROM users u
              $where";
 
 $stmtCount = $pdo->prepare($sqlCount);
 $stmtCount->execute($params);
-
 $totalData = (int) $stmtCount->fetchColumn();
 
 // Menghitung jumlah halaman
 $totalHalaman = (int) ceil($totalData / $batas);
-
 if ($totalHalaman > 0 && $halaman > $totalHalaman) {
     $halaman = $totalHalaman;
 }
@@ -160,13 +148,7 @@ include __DIR__ . '/includes/sidebar.php';
         <!-- Pencarian -->
         <div class="pencarian-pelanggan">
             <form method="GET" action="">
-                <input
-                    type="text"
-                    name="cari"
-                    id="cariPelanggan"
-                    placeholder="Cari pelanggan..."
-                    value="<?= htmlspecialchars($cari) ?>"
-                >
+                <input type="text" name="cari" id="cariPelanggan" placeholder="Cari pelanggan..." value="<?= htmlspecialchars($cari) ?>">
             </form>
         </div>
 
@@ -212,29 +194,20 @@ include __DIR__ . '/includes/sidebar.php';
                     <?php endif; ?>
                 </tbody>
             </table>
-        <p id="pesanKosong" class="pesan-kosong" style="display: none;">
-            Data pelanggan tidak ditemukan.
-        </p>
+        <p id="pesanKosong" class="pesan-kosong" style="display: none;">Data pelanggan tidak ditemukan.</p>
         </div>
 
         <!-- PAGINATION -->
         <?php if ($totalHalaman > 1): ?>
             <div class="pagination">
                 <?php if ($halaman > 1): ?>
-                    <a href="?halaman=<?= $halaman - 1 ?>&cari=<?= urlencode($cari) ?>" class="page-link">
-                        &laquo; Sebelumnya
-                    </a>
+                    <a href="?halaman=<?= $halaman - 1 ?>&cari=<?= urlencode($cari) ?>" class="page-link"> &laquo; Sebelumnya</a>
                 <?php endif; ?>
                 <?php for ($i = 1; $i <= $totalHalaman; $i++): ?>
-                    <a href="?halaman=<?= $i ?>&cari=<?= urlencode($cari) ?>"
-                    class="page-link <?= ($i == $halaman) ? 'active' : '' ?>">
-                        <?= $i ?>
-                    </a>
+                    <a href="?halaman=<?= $i ?>&cari=<?= urlencode($cari) ?>" class="page-link <?= ($i == $halaman) ? 'active' : '' ?>"><?= $i ?></a>
                 <?php endfor; ?>
                 <?php if ($halaman < $totalHalaman): ?>
-                    <a href="?halaman=<?= $halaman + 1 ?>&cari=<?= urlencode($cari) ?>" class="page-link">
-                        Selanjutnya &raquo;
-                    </a>
+                    <a href="?halaman=<?= $halaman + 1 ?>&cari=<?= urlencode($cari) ?>" class="page-link">Selanjutnya &raquo;</a>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
@@ -248,7 +221,6 @@ include __DIR__ . '/includes/sidebar.php';
             </div>
 
             <form method="POST" id="formTambahPelanggan">
-
                 <!-- Nama Pelanggan -->
                 <div class="form-pelanggan">
                     <label for="namaPelanggan">Nama Pelanggan <span>*</span></label>
@@ -354,32 +326,18 @@ include __DIR__ . '/includes/sidebar.php';
 
         <div class="aksi-berhasil-pelanggan">
 
-            <a
-                href="<?= htmlspecialchars($_SESSION['linkWhatsApp'], ENT_QUOTES, 'UTF-8') ?>"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-wa-pelanggan"
-            >
+            <a href="<?= htmlspecialchars($_SESSION['linkWhatsApp'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="btn-wa-pelanggan">
                 <i data-lucide="message-circle"></i>
                 Kirim WhatsApp
             </a>
 
-            <button
-                type="button"
-                class="btn-tutup-berhasil"
-                onclick="document.getElementById('modalBerhasilPelanggan').remove()"
-            >
-                Tutup
-            </button>
-
+            <button type="button" class="btn-tutup-berhasil" onclick="document.getElementById('modalBerhasilPelanggan').remove()">Tutup</button>
         </div>
     </div>
 </div>
-
 <?php
 unset($_SESSION['linkWhatsApp']);
 endif;
 ?>
-
 </body>
 </html>

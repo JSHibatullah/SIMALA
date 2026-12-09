@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
     }
@@ -13,5 +12,4 @@ document.addEventListener('DOMContentLoaded', function () {
         sidebar.classList.toggle('menu-terbuka');
         hamburger.classList.toggle('aktif');
     });
-
 });
