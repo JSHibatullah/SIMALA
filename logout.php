@@ -1,5 +1,9 @@
 <?php
 
+// Mengatur masa berlaku session selama 30 hari
+ini_set('session.gc_maxlifetime', (string) (60 * 60 * 24 * 30));
+
+// Memulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -8,7 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $_SESSION = [];
 
 // Menghapus cookie session
-if (ini_get("session.use_cookies")) {
+if (ini_get('session.use_cookies')) {
     $params = session_get_cookie_params();
 
     setcookie(session_name(), '', [
