@@ -1,31 +1,39 @@
 lucide.createIcons();
+
+// Tampilkan atau sembunyikan password
 const password = document.getElementById('password');
 const togglePassword = document.getElementById('togglePassword');
-if (password && togglePassword) {
+const iconPassword = document.getElementById('iconPassword');
+
+if (password && togglePassword && iconPassword) {
     togglePassword.addEventListener('click', function () {
         if (password.type === 'password') {
             password.type = 'text';
-            document.getElementById('iconPassword').setAttribute('data-lucide', 'eye-off');
+            iconPassword.setAttribute('data-lucide', 'eye-off');
         } else {
             password.type = 'password';
-            document.getElementById('iconPassword').setAttribute('data-lucide', 'eye');
+            iconPassword.setAttribute('data-lucide', 'eye');
         }
+
         lucide.createIcons();
     });
 }
 
-// konfirmasi password
+// Tampilkan atau sembunyikan konfirmasi password
 const konfirmasiPassword = document.getElementById('konfirmasi_password');
 const toggleKonfirmasiPassword = document.getElementById('toggleKonfirmasiPassword');
-if (konfirmasiPassword && toggleKonfirmasiPassword) {
+const iconKonfirmasiPassword = document.getElementById('iconKonfirmasiPassword');
+
+if (konfirmasiPassword && toggleKonfirmasiPassword && iconKonfirmasiPassword) {
     toggleKonfirmasiPassword.addEventListener('click', function () {
         if (konfirmasiPassword.type === 'password') {
             konfirmasiPassword.type = 'text';
-            document.getElementById('iconKonfirmasiPassword').setAttribute('data-lucide', 'eye-off');
+            iconKonfirmasiPassword.setAttribute('data-lucide', 'eye-off');
         } else {
             konfirmasiPassword.type = 'password';
-            document.getElementById('iconKonfirmasiPassword').setAttribute('data-lucide', 'eye');
+            iconKonfirmasiPassword.setAttribute('data-lucide', 'eye');
         }
+
         lucide.createIcons();
     });
 }
