@@ -211,9 +211,11 @@ include 'includes/sidebar.php';
                     class="btn-kembali">
                     <span class="panah-kembali">&lsaquo;</span>
                 </a>
-                <h1>Detail Pesanan #<?= htmlspecialchars($pesanan['id_pesanan']) ?></h1>
+                <div class="judul-teks">
+                    <h1>Detail Pesanan #<?= htmlspecialchars($pesanan['id_pesanan']) ?></h1>
+                    <p>Pantau pesanan dan aktivitas laundry hari ini</p>
+                </div>
             </div>
-            <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
     </section>
 
@@ -231,9 +233,9 @@ include 'includes/sidebar.php';
 
         <div class="data-pelanggan">
             <h3>
-                <?= htmlspecialchars($pesanan['nama_user']) ?>
-                <span>|</span>
-                <?= htmlspecialchars($pesanan['no_hp']) ?>
+                <span class="nama-pelanggan"><?= htmlspecialchars((string) ($pesanan['nama_user'] ?? '-')) ?></span>
+                <span class="pemisah-pelanggan" aria-hidden="true">|</span>
+                <span class="nomor-pelanggan"><?= htmlspecialchars((string) ($pesanan['no_hp'] ?? '-')) ?></span>
             </h3>
 
             <p>

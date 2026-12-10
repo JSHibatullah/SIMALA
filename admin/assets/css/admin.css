@@ -1309,8 +1309,12 @@ a {
 
 .halaman-detail .judul-dengan-panah {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
+}
+
+.halaman-detail .judul-teks {
+    min-width: 0;
 }
 
 .halaman-detail .judul-dengan-panah h1 {
@@ -1321,7 +1325,7 @@ a {
 }
 
 .halaman-detail .judul-halaman p {
-    margin: 8px 0 0 45px;
+    margin: 8px 0 0;
     color: #526475;
     font-size: 14px;
 }
@@ -1365,14 +1369,31 @@ a {
 }
 
 .data-pelanggan h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     margin: 0 0 6px;
     color: #005374;
     font-size: 16px;
 }
 
-.data-pelanggan h3 span {
+.data-pelanggan h3 .pemisah-pelanggan {
     margin: 0 5px;
     color: #AAB7C2;
+}
+
+.data-pelanggan {
+    min-width: 0;
+    flex: 1;
+}
+
+.data-pelanggan .nama-pelanggan {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.data-pelanggan .nomor-pelanggan {
+    white-space: nowrap;
 }
 
 .data-pelanggan p {
@@ -4139,6 +4160,13 @@ button.btn-edit-pelanggan:hover {
     .data-pelanggan h3 {
         font-size: 14px;
         overflow-wrap: anywhere;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .data-pelanggan h3 .pemisah-pelanggan {
+        display: none;
     }
 
     .progress-item span {
