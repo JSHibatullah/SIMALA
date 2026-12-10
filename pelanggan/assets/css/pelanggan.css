@@ -1601,6 +1601,253 @@ a{
     color: #005374;
 }
 
+
+
+/* ===================================
+   MODAL REVIEW PESANAN
+=================================== */
+
+.modal-review {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.modal-review-content {
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 14px;
+}
+
+.modal-review-content h3 {
+    color: #1F4C6D;
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.modal-review-content p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.modal-review-content label {
+    display: block;
+    margin: 12px 0;
+    color: #333;
+}
+
+.modal-review-content textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    resize: vertical;
+    margin-top: 8px;
+    font-family: inherit;
+}
+
+.modal-review-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal-review-actions button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+}
+
+.modal-review-actions button[type="button"] {
+    background: #E9EEF2;
+    color: #333;
+}
+
+.modal-review-actions button[type="submit"] {
+    background: #1F4C6D;
+    color: white;
+}
+
+.modal-review-actions button:hover {
+    opacity: 0.85;
+}
+
+
+.btn-review {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px 24px;
+    margin: 16px 0 24px;
+    background-color: #1F4C6D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-review:hover {
+    background-color: #163A54;
+    transform: translateY(-1px);
+}
+
+.btn-review i {
+    width: 17px;
+    height: 17px;
+}
+
+/* ===================================
+   MODAL LIHAT REVIEW
+=================================== */
+
+.modal-lihat-review {
+    background: #fff;
+    width: 90%;
+    max-width: 460px;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    animation: reviewFadeIn 0.25s ease;
+}
+
+.review-header {
+    text-align: center;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.review-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #eaf2f8;
+    color: #1F4C6D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+}
+
+.review-icon i {
+    width: 25px;
+    height: 25px;
+}
+
+.review-header h3 {
+    color: #1F4C6D;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.review-header p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.review-body {
+    padding: 22px 0;
+}
+
+.review-label {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.review-result {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.review-result i {
+    width: 19px;
+    height: 19px;
+}
+
+.review-sesuai {
+    background: #e9f7ef;
+    color: #218653;
+}
+
+.review-tidak-sesuai {
+    background: #fff0ed;
+    color: #d35445;
+}
+
+.review-note {
+    background: #f7f9fb;
+    border: 1px solid #edf0f3;
+    border-radius: 9px;
+    padding: 14px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 55px;
+    overflow-wrap: anywhere;
+}
+
+.review-footer {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #edf0f3;
+    padding-top: 18px;
+}
+
+.review-footer button {
+    background: #1F4C6D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 25px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.review-footer button:hover {
+    background: #163A54;
+}
+
+@keyframes reviewFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* RINCIAN LAYANAN */
 
 .detail-service-list {
@@ -2467,3 +2714,5 @@ a{
     .remove-service-button { grid-column: 3; grid-row: 1 / span 2; }
     .pickup-card input, .pickup-card select, .pickup-card textarea, .edit-form-group input, .edit-form-group textarea { font-size: 16px; }
 }
+
+
