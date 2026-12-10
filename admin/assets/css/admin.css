@@ -1576,6 +1576,22 @@ a {
     color: #6B7280;
 }
 
+.notifikasi-revisi {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border: 1px solid #F3C4C4;
+    border-radius: 10px;
+    background: #FFF1F1;
+    color: #9B2929;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.btn-kirim-wa:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* Tombol kirim notifikasi WhatsApp */
 .btn-kirim-wa {
     display: flex;

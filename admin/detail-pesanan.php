@@ -2,6 +2,7 @@
 $page_title = "Detail Pesanan";
 $active_page = "kelola-pesanan";
 require_once __DIR__ . '/../includes/koneksi.php';
+require_once __DIR__ . '/includes/pesanan-status.php';
 
 // Mengambil ID dari URL
 $id_pesanan = $_GET['id_pesanan'] ?? '';
@@ -61,7 +62,7 @@ $stmtBayar->execute(['id_pesanan' => $id_pesanan]);
 $pembayaran = $stmtBayar->fetch();
 
 // Cek status pembayaran
-$pesananSudahLunas = ($pembayaran['status_pembayaran'] === 'Lunas');
+$pesananSudahLunas = ($pembayaran['status_pembayaran'] ?? '') === 'Lunas';
 
 $pesan = '';
 
@@ -125,6 +126,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['metode_pembayaran'], 
             header("Location: detail-pesanan.php?id_pesanan=" . urlencode($id_pesanan) . "&from=" . urldecode($halamanKembali));
             exit;
         }
+    } catch (PDOException $e) {
+        error_log('Gagal memperbarui pembayaran: ' . $e->getMessage());
+        $pesan = 'Pembayaran tidak dapat disimpan. Silakan coba lagi.';
     } catch (Exception $e) {
         $pesan = "Gagal memperbarui pembayaran: " . $e->getMessage();
     }
@@ -133,31 +137,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['metode_pembayaran'], 
 //lanjut proses lewat button 
 if (isset($_POST['lanjut_proses'])){
     $status_skrg = ucfirst(strtolower(trim($pesanan['status_pesanan'])));
-    if ($pesanan['jenis_pesanan'] === 'Antar-Jemput'){
-        $urutan_status = ['Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar'];
-    } else{
-        $urutan_status = ['Menunggu', 'Diproses', 'Selesai', 'Diambil'];
-    }
-    
-    $posisi = array_search($status_skrg, $urutan_status);
-    
-    if ($posisi !== false && isset($urutan_status[$posisi + 1])){
-        $status_baru = $urutan_status[$posisi + 1];
+    $status_baru = statusPesananBerikutnya($pesanan['jenis_pesanan'], $pesanan['status_pesanan']);
 
+    if ($status_baru !== null) {
         $sudahLunas = ($pembayaran['status_pembayaran']??'') === 'Lunas';
         if(in_array($status_baru, ['Diantar', 'Diambil']) && !$sudahLunas ){
              $pesan = "Pesanan belum dapat diantar karena pembayaran belum lunas. Silakan konfirmasi pembayaran terlebih dahulu.";
         } else{
             try {
                 // penggunaan trigger untuk update pada kolom waktu_update_status secara otomatis
-                $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan";
+                $sqlUpdate = "UPDATE pesanan SET status_pesanan = :status WHERE id_pesanan = :id_pesanan AND status_pesanan = :status_lama";
                 $stmtUpdate = $pdo->prepare($sqlUpdate);
                 $stmtUpdate->execute([
                     'status' => $status_baru,
+                    'status_lama' => $pesanan['status_pesanan'],
                     'id_pesanan' => $id_pesanan
                 ]);
 
-                $halamanKembali = $_POST['from'] ?? 'kelola-pesanan.php';
+                if ($stmtUpdate->rowCount() !== 1) {
+                    throw new RuntimeException('Status pesanan sudah berubah. Muat ulang halaman sebelum melanjutkan.');
+                }
 
                 if($pesanan['jenis_pesanan'] === 'Antar-Jemput' && $status_skrg === 'Dijemput' && $status_baru === 'Diproses'){
                     header(
@@ -177,9 +176,9 @@ if (isset($_POST['lanjut_proses'])){
                 );
                 exit;
 
-            } catch (PDOException $e) {
-                $pesan = "Gagal memperbarui status pesanan: " .
-                         $e->getMessage();
+            } catch (Throwable $e) {
+                error_log("Gagal memperbarui status pesanan: " . $e->getMessage());
+                $pesan = "Status pesanan tidak dapat diperbarui. Muat ulang halaman dan coba lagi.";
             }
         }
     } else{
@@ -194,24 +193,8 @@ if (substr($noHpWA, 0, 1) === '0') {
     $noHpWA = '62' . substr($noHpWA, 1);
 }
 
-$namaPelanggan = $pesanan['nama_user'];
-$sudahLunas = ($pembayaran['status_pembayaran']?? '') === 'Lunas';
-
-if ($sudahLunas){
-$pesanWA = "Halo Kak {$namaPelanggan}, 
-Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
-Terima kasih!"; 
-
-} else{
-$pesanWA = "Halo Kak {$namaPelanggan}, 
-Kami dari Klin-Klin Laundry ingin menginformasikan bahwa pesanan laundry Kakak telah selesai diproses. 
-Kalau boleh tahu untuk pembayaran, Kakak ingin menggunakan metode pembayaran apa ya, Kak?
-
-    1. Cash
-    2. Transfer Bank
-
-Silakan informasikan metode pembayaran yang diinginkan. Terima kasih!";
-}
+$sudahLunas = ($pembayaran['status_pembayaran'] ?? '') === 'Lunas';
+$pesanWA = pesanNotifikasiPesanan($pesanan, $sudahLunas);
 
 $linkWA = "https://wa.me/{$noHpWA}?text=" . urlencode($pesanWA);
 
@@ -233,6 +216,10 @@ include 'includes/sidebar.php';
             <p>Pantau pesanan dan aktivitas laundry hari ini</p>
         </div>
     </section>
+
+    <?php if ($pesan !== ''): ?>
+        <div class="notifikasi-revisi" role="alert"><?= htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
 
     <!-- Informasi pelanggan -->
     <section class="kartu-pelanggan">
@@ -263,28 +250,13 @@ include 'includes/sidebar.php';
         <section class="kartu-detail">
             <h3>Progress Pesanan</h3>
             <?php 
-                if ($pesanan['jenis_pesanan'] === 'Antar-Jemput'){
-                    $tahapan = ['Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar'];
-                } else{
-                    $tahapan = ['Menunggu', 'Diproses', 'Selesai', 'Diambil'];
-                }
-
-                $status = $pesanan['status_pesanan'];
-
-                // Menentukan posisi progress berdasarkan status
-                $progressAktif = array_search($status, $tahapan);
-
-                // Jika status tidak ditemukan
-                if ($progressAktif === false) {
-                    $progressAktif = 0;
-                }
-
+                $tahapan = tahapanPesanan($pesanan['jenis_pesanan']);
+                $status = ucfirst(strtolower(trim((string) ($pesanan['status_pesanan'] ?? ''))));
+                $progressAktif = array_search($status, $tahapan, true);
+                if ($progressAktif === false) $progressAktif = 0;
                 $sudahLunas = ($pembayaran['status_pembayaran'] ?? '') === 'Lunas';
-                $bolehLanjut = true;
-
-                if($status === 'Selesai' && !$sudahLunas){
-                    $bolehLanjut = false;
-                }
+                $prosesTerakhir = statusPesananBerikutnya($pesanan['jenis_pesanan'], $status) === null;
+                $bolehLanjut = !($status === 'Selesai' && !$sudahLunas);
             ?>
             
             <div class="progress-pesanan">
@@ -310,7 +282,10 @@ include 'includes/sidebar.php';
                 <?php endforeach; ?>
             </div>
 
-            <?php if (!$bolehLanjut) : ?>
+            <?php if ($prosesTerakhir) : ?>
+            <button type="button" class="btn-lanjut-proses btn-disabled" disabled aria-disabled="true" title="Pesanan sudah mencapai proses terakhir">Lanjut Proses →</button>
+
+            <?php elseif (!$bolehLanjut) : ?>
             <button type="button" class="btn-lanjut-proses btn-disabled" onclick="document.getElementById('modalPembayaranBelumLunas').classList.add('aktif')">Lanjut Proses →</button>
 
             <?php else : ?>
@@ -320,11 +295,16 @@ include 'includes/sidebar.php';
             </form>
             <?php endif; ?>
 
-            <?php if ($status === 'Selesai') : ?>
+            <?php if ($noHpWA !== '') : ?>
                 <a href="<?= htmlspecialchars($linkWA) ?>" target="_blank" rel="noopener noreferrer" class="btn-kirim-wa">
                     <i data-lucide="message-circle"></i>
                     Kirim Notifikasi WhatsApp
                 </a>
+            <?php else: ?>
+                <button type="button" class="btn-kirim-wa" disabled title="Nomor WhatsApp pelanggan belum tersedia">
+                    <i data-lucide="message-circle"></i>
+                    Kirim Notifikasi WhatsApp
+                </button>
             <?php endif; ?>
         </section>
 

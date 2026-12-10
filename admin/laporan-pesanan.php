@@ -7,6 +7,7 @@ $active_page = "laporan-pesanan";
 
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/includes/laporan-export.php';
 
 // ==========================================
 // 1. FILTER LAPORAN
@@ -109,140 +110,47 @@ $sqlData = "SELECT id_pesanan,
     $sqlDasar
     ORDER BY tanggal_waktu DESC, id_pesanan DESC";
 
-// ==========================================
-// 4. EXPORT LAPORAN CSV
-// ==========================================
-if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    $stmtExport = $pdo->prepare($sqlData);
-    $stmtExport->execute($params);
-    $dataExport = $stmtExport->fetchAll(PDO::FETCH_ASSOC);
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="laporan-pesanan-' . date('Y-m-d') . '.csv"');
-
-    // BOM agar karakter terbaca baik di Excel
-    echo "\xEF\xBB\xBF";
-    $output = fopen('php://output', 'w');
-    fputcsv($output, [
-        'ID Pesanan',
-        'Tanggal Masuk',
-        'Nama Pelanggan',
-        'Jenis Pesanan',
-        'Jenis Layanan',
-        'Total Harga',
-        'Status Pesanan',
-        'Status Pembayaran'
-    ], ';', '"', '');
-
-    foreach ($dataExport as $row) {
-        fputcsv($output, [
-            $row['id_pesanan'],
-            $row['tanggal_waktu'],
-            $row['nama_user'],
-            $row['jenis_pesanan'],
-            $row['layanan'],
-            'Rp' . number_format((float)$row['total_harga'], 0, ',', '.'),
-            $row['status_pesanan'],
-            $row['status_pembayaran']
-        ], ';', '"', '');
+// Build exports before download headers so failures can return a useful notification.
+$pesanEkspor = [
+    'kosong' => 'Tidak ada data yang dapat diekspor untuk filter ini. Silakan pilih periode atau filter lain.',
+    'gagal' => 'Laporan tidak dapat diekspor. Silakan coba lagi. Jika masih gagal, hubungi pengelola.',
+];
+$kodeEkspor = is_string($_GET['export_error'] ?? null) ? $_GET['export_error'] : '';
+$notifikasiEkspor = $pesanEkspor[$kodeEkspor] ?? '';
+$formatEkspor = $_GET['export'] ?? '';
+if (in_array($formatEkspor, ['csv', 'pdf'], true)) {
+    $levelBuffer = ob_get_level();
+    ob_start();
+    set_error_handler(static function ($severity, $message, $file, $line) {
+        if (!(error_reporting() & $severity)) return false;
+        throw new ErrorException($message, 0, $severity, $file, $line);
+    });
+    $gagalEkspor = null;
+    try {
+        $stmtExport = $pdo->prepare($sqlData);
+        $stmtExport->execute($params);
+        $unduhan = buatEksporLaporan($stmtExport->fetchAll(PDO::FETCH_ASSOC), $formatEkspor);
+    } catch (DomainException $e) {
+        $gagalEkspor = 'kosong';
+    } catch (Throwable $e) {
+        error_log('Gagal ekspor laporan: ' . $e->getMessage());
+        $gagalEkspor = 'gagal';
+    } finally {
+        restore_error_handler();
+        while (ob_get_level() > $levelBuffer) ob_end_clean();
     }
-    fclose($output);
-    exit;
-}
-
-// ==========================================
-// export pdf
-// ==========================================
-if (isset($_GET['export']) && $_GET['export'] === 'pdf'){
-    $options = new \Dompdf\Options();
-    $options->set('isRemoteEnabled', true);
-    $dompdf = new \Dompdf\Dompdf($options);
-
-    // Ambil data transaksi sesuai filter
-    $stmtExport = $pdo->prepare($sqlData);
-    $stmtExport->execute($params);
-    $dataExport = $stmtExport->fetchAll(PDO::FETCH_ASSOC);
-
-    // HTML laporan PDF
-    $html = '
-    <html>
-    <head>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                font-size: 11px;
-            }
-
-            h2 {
-                text-align: center;
-                margin-bottom: 20px;
-            }
-
-            table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            th, td {
-                border: 1px solid #999;
-                padding: 7px;
-                text-align: left;
-            }
-
-            th {
-                background-color: #5687B5;
-                color: white;
-            }
-        </style>
-    </head>
-    <body>
-        <h2>LAPORAN PESANAN SI-MALA</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>ID Pesanan</th>
-                    <th>Tanggal</th>
-                    <th>Nama Pelanggan</th>
-                    <th>Jenis Pesanan</th>
-                    <th>Layanan</th>
-                    <th>Total Harga</th>
-                    <th>Status Pesanan</th>
-                    <th>Status Pembayaran</th>
-                </tr>
-            </thead>
-            <tbody>';
-
-    // Data pesanan dimasukkan di sini
-    foreach ($dataExport as $row) {
-        $html .= '
-            <tr>
-                <td>' . htmlspecialchars($row['id_pesanan']) . '</td>
-                <td>' . htmlspecialchars($row['tanggal_waktu']) . '</td>
-                <td>' . htmlspecialchars($row['nama_user']) . '</td>
-                <td>' . htmlspecialchars($row['jenis_pesanan']) . '</td>
-                <td>' . htmlspecialchars($row['layanan']) . '</td>
-                <td>Rp ' . number_format($row['total_harga'], 0, ',', '.') . '</td>
-                <td>' . htmlspecialchars($row['status_pesanan']) . '</td>
-                <td>' . htmlspecialchars($row['status_pembayaran']) . '</td>
-            </tr>';
+    if ($gagalEkspor !== null) {
+        $query = $_GET;
+        unset($query['export']);
+        $query['tampilkan'] = '1';
+        $query['export_error'] = $gagalEkspor;
+        header('Location: laporan-pesanan.php?' . http_build_query($query));
+        exit;
     }
-
-    $html .= '
-            </tbody>
-        </table>
-    </body>
-    </html>';
-
-    $dompdf->loadHtml($html);
-    $dompdf->setPaper('A4', 'landscape');
-    $dompdf->render();
-
-    // Bersihkan output buffer sebelum mengirim PDF
-    while (ob_get_level() > 0) {
-        ob_end_clean();
-    }
-
-    $dompdf->stream('laporan-pesanan-' . date('Y-m-d') . '.pdf', ['Attachment' => true]);
+    header('Content-Type: ' . $unduhan['type']);
+    header('Content-Disposition: attachment; filename="' . $unduhan['filename'] . '"');
+    header('Cache-Control: private, no-store');
+    echo $unduhan['content'];
     exit;
 }
 
@@ -413,6 +321,7 @@ include 'includes/sidebar.php';
 // ==========================================
 function urlHalaman($nomor) {
     $query = $_GET;
+    unset($query['export_error'], $query['export']);
     $query['halaman'] = $nomor;
     return '?' . http_build_query($query);
 }
@@ -428,6 +337,10 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
             <p>Rekap dan pantau seluruh transaksi laundry</p>
         </div>
     </section>
+
+    <?php if ($notifikasiEkspor !== ''): ?>
+        <div class="notifikasi-revisi" role="alert"><?= htmlspecialchars($notifikasiEkspor, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
 
     <!-- =====================================
          FILTER LAPORAN
@@ -600,9 +513,9 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                         ?>
                         <?php foreach ($pesanan as $p): ?>
                             <?php
-                            $tanggalGrup = date('Y-m-d', strtotime($p['tanggal_waktu']));
-                            $statusClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $p['status_pesanan']));
-                            $bayarClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $p['status_pembayaran']));
+                            $tanggalGrup = date('Y-m-d', strtotime((string) ($p['tanggal_waktu'] ?? '')));
+                            $statusClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string) ($p['status_pesanan'] ?? '')));
+                            $bayarClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string) ($p['status_pembayaran'] ?? '')));
                             ?>
 
                             <!-- PEMISAH TANGGAL -->
@@ -627,18 +540,18 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                             <!-- DATA PESANAN -->
                             <tr>
                                 <?= tanggalIndonesia($p['tanggal_waktu'], true) ?>
-                                <td class="kode-laporan">#LD-<?= htmlspecialchars($p['id_pesanan']) ?></td>
-                                <td><?= htmlspecialchars($p['nama_user']) ?></td>
-                                <td><?= htmlspecialchars($p['jenis_pesanan']) ?></td>
+                                <td class="kode-laporan">#LD-<?= htmlspecialchars((string) ($p['id_pesanan'] ?? '-')) ?></td>
+                                <td><?= htmlspecialchars((string) ($p['nama_user'] ?? '-')) ?></td>
+                                <td><?= htmlspecialchars((string) ($p['jenis_pesanan'] ?? '-')) ?></td>
                                 <td class="kolom-layanan">
-                                    <span title="<?= htmlspecialchars($p['layanan']) ?>"><?= htmlspecialchars($p['layanan']) ?></span>
+                                    <span title="<?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?>"><?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?></span>
                                 </td>
-                                <td class="harga-laporan">Rp<?= number_format($p['total_harga'], 0, ',', '.') ?></td>
+                                <td class="harga-laporan">Rp<?= number_format((float) ($p['total_harga'] ?? 0), 0, ',', '.') ?></td>
                                 <td>
-                                    <span class="badge-laporan status-<?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($p['status_pesanan']) ?></span>
+                                    <span class="badge-laporan status-<?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars((string) ($p['status_pesanan'] ?? '-')) ?></span>
                                 </td>
                                 <td>
-                                    <span class="badge-laporan bayar-<?= htmlspecialchars($bayarClass) ?>"><?= htmlspecialchars($p['status_pembayaran']) ?></span>
+                                    <span class="badge-laporan bayar-<?= htmlspecialchars($bayarClass) ?>"><?= htmlspecialchars((string) ($p['status_pembayaran'] ?? '-')) ?></span>
                                 </td>
                                 <td>
                                     <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=laporan-pesanan.php" class="btn-detail-laporan">Detail > </a>
