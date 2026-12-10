@@ -387,7 +387,7 @@ include 'includes/sidebar.php';
             <textarea
                 name="catatan_review"
                 id="catatanReview"
-                placeholder="Tuliskan pengalaman atau keluhan kamu..."
+                placeholder="Tuliskan pengalaman/keluhan kamu..."
             ></textarea>
 
             <div class="modal-review-actions">
