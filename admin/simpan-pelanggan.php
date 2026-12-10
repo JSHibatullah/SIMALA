@@ -55,6 +55,7 @@ function tambahPelanggan(PDO $pdo, array $data): array {
     // Pesan WhatsApp
     $pesan = "Halo {$nama},\n\n"
         . "Akun SI-MALA Laundry kamu berhasil dibuat.\n\n"
+        . "Link Website:\nhttps://simala-laundry.vercel.app/\n\n"
         . "Email: {$email}\n"
         . "Password sementara: {$passwordSementara}\n\n"
         . "Silakan login ke SI-MALA dan segera ganti password sementara kamu.\n\n"
