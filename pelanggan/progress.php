@@ -28,7 +28,9 @@ $query = "SELECT
             alamat_antar_jemput,
             status_pesanan,
             waktu_update_status,
-            total_harga
+            total_harga,
+            review,
+            catatan_review
           FROM pesanan
           WHERE id_pesanan = :id_pesanan
           AND id_user = :id_user";
@@ -43,6 +45,49 @@ $pesanan = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$pesanan) {
     die("Pesanan tidak ditemukan.");
+}
+
+// PROSES SIMPAN REVIEW
+$review_berhasil = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_review'])) {
+
+    $review = $_POST['review'] ?? '';
+    $catatan_review = trim($_POST['catatan_review'] ?? '');
+
+    if (!in_array($review, ['Sesuai', 'Tidak Sesuai'], true)) {
+        die('Pilihan review tidak valid.');
+    }
+
+    if (!in_array(strtolower($pesanan['status_pesanan']), ['diantar', 'diambil'], true)) {
+        die('Pesanan belum selesai.');
+    }
+
+    $queryReview = "UPDATE pesanan
+                    SET review = :review,
+                        catatan_review = :catatan_review
+                    WHERE id_pesanan = :id_pesanan
+                    AND id_user = :id_user
+                    AND review IS NULL";
+
+    $stmtReview = $pdo->prepare($queryReview);
+
+    $stmtReview->execute([
+        'review' => $review,
+        'catatan_review' => $catatan_review !== '' ? $catatan_review : null,
+        'id_pesanan' => $id_pesanan,
+        'id_user' => $id_user
+    ]);
+
+    if ($stmtReview->rowCount() > 0) {
+        $review_berhasil = true;
+
+        // Perbarui data pesanan agar review langsung tampil
+        $pesanan['review'] = $review;
+        $pesanan['catatan_review'] = $catatan_review;
+    } else {
+        die('Review gagal disimpan atau pesanan sudah memiliki review.');
+    }
 }
 
 $waktu_status = !empty($pesanan['waktu_update_status']) ? date('d M Y, H.i', strtotime($pesanan['waktu_update_status'])) : '-';
@@ -149,6 +194,7 @@ include 'includes/sidebar.php';
 ?>
 
 <main class="main-content page-content pickup-page">
+
     <div class="pickup-page-header">
         <a href="<?= $linkKembali ?>" class="pickup-back">
             <i data-lucide="chevron-left"></i>
@@ -161,13 +207,16 @@ include 'includes/sidebar.php';
     </div>
 
     <div class="detail-container">
+
         <!-- PROGRESS PESANAN -->
         <section class="detail-card">
 
             <h2>Kode Pesanan: #LD-<?= str_pad($pesanan['id_pesanan'], 3, '0', STR_PAD_LEFT) ?></h2>
 
             <div class="progress-timeline">
+
                 <?php foreach ($steps as $index => $step): ?>
+
                     <?php
                     $step_class = '';
 
@@ -179,6 +228,7 @@ include 'includes/sidebar.php';
                     ?>
 
                     <div class="progress-step <?= $step_class ?>">
+
                         <div class="progress-circle">
                             <?php if ($index < $active_step): ?>
                                 <i data-lucide="check"></i>
@@ -190,25 +240,46 @@ include 'includes/sidebar.php';
                         <h3><?= htmlspecialchars($step) ?></h3>
 
                         <?php if ($index === $active_step): ?>
-                            <small><?= htmlspecialchars($waktu_status)?></small>
+                            <small><?= htmlspecialchars($waktu_status) ?></small>
                         <?php endif; ?>
-
                     </div>
                 <?php endforeach; ?>
+
             </div>
 
-            <div class="detail-current-status"> Status pesanan:
+            <div class="detail-current-status">
+                Status pesanan:
                 <strong><?= htmlspecialchars($status_text) ?></strong>
             </div>
         </section>
 
+             <!-- TOMBOL REVIEW -->
+        <?php if (in_array($status, ['diantar', 'diambil'], true)): ?>
+            <?php if (empty($pesanan['review'])): ?>
+                <button type="button" id="btnReview" class="btn-review">
+                    <i data-lucide="message-square-text"></i>
+                    Berikan Review
+                </button>
+
+            <?php else: ?>
+                <button type="button" id="btnLihatReview" class="btn-review">
+                    <i data-lucide="eye"></i>
+                    Lihat Review
+                </button>
+            <?php endif; ?>
+        <?php endif; ?>
+       
+
+
         <!-- RINCIAN LAYANAN -->
         <section class="detail-card">
+
             <div class="detail-card-heading">
                 <h2>Rincian Layanan</h2>
             </div>
 
             <div class="detail-service-list">
+
                 <?php if (count($detail_layanan) > 0): ?>
                     <?php foreach ($detail_layanan as $item): ?>
                         <div class="detail-service-item">
@@ -221,7 +292,6 @@ include 'includes/sidebar.php';
                                     <?= $formatRupiah($item['harga_per_layanan']) ?>
                                 </p>
                             </div>
-
                             <strong><?= $formatRupiah($item['subtotal']) ?></strong>
                         </div>
                     <?php endforeach; ?>
@@ -238,13 +308,16 @@ include 'includes/sidebar.php';
             </div>
         </section>
 
-
         <!-- INFORMASI PENGANTARAN -->
         <section class="detail-card">
+
             <h2>Informasi Pengantaran</h2>
+
             <div class="detail-info-list">
+
                 <div class="detail-info-item">
                     <span>Alamat</span>
+
                     <strong>
                         <?= htmlspecialchars($pesanan['alamat_antar_jemput'] ?: '-') ?>
                     </strong>
@@ -252,6 +325,7 @@ include 'includes/sidebar.php';
 
                 <div class="detail-info-item">
                     <span>Jadwal Jemput</span>
+
                     <strong>
                         <?= $formatTanggal($pesanan['tgl_penjemputan']) ?>
                     </strong>
@@ -259,17 +333,192 @@ include 'includes/sidebar.php';
 
                 <div class="detail-info-item">
                     <span>Estimasi Selesai</span>
+
                     <strong>
                         <?= $formatTanggal($pesanan['estimasi_selesai']) ?>
                     </strong>
                 </div>
+
             </div>
+
         </section>
+
     </div>
 </main>
-<script src="assets/js/pelanggan.js"></script>
+
+<!-- ===================================== -->
+<!-- MODAL BERIKAN REVIEW -->
+<!-- ===================================== -->
+
+<div id="modalReview" class="modal-review">
+
+    <div class="modal-review-content">
+
+        <h3>Review Pesanan</h3>
+
+        <p>Apakah hasil laundry sudah sesuai dengan harapan kamu?</p>
+
+        <form method="POST">
+
+            <label>
+                <input
+                    type="radio"
+                    name="review"
+                    value="Sesuai"
+                    required
+                >
+                Sesuai
+            </label>
+
+            <label>
+                <input
+                    type="radio"
+                    name="review"
+                    value="Tidak Sesuai"
+                    required
+                >
+                Tidak sesuai
+            </label>
+
+            <label for="catatanReview">
+                Catatan (opsional)
+            </label>
+
+            <textarea
+                name="catatan_review"
+                id="catatanReview"
+                placeholder="Tuliskan pengalaman/keluhan kamu..."
+            ></textarea>
+
+            <div class="modal-review-actions">
+
+                <button type="button" id="tutupReview">
+                    Batal
+                </button>
+
+                <button type="submit" name="kirim_review">
+                    Kirim Review
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- ===================================== -->
+<!-- MODAL LIHAT REVIEW -->
+<!-- ===================================== -->
+
+<div id="modalLihatReview" class="modal-review">
+
+    <div class="modal-lihat-review">
+
+        <div class="review-header">
+            <div class="review-icon">
+                <i data-lucide="message-square-text"></i>
+            </div>
+
+            <h3>Review Pesanan</h3>
+            <p>Terima kasih sudah memberikan penilaian!</p>
+        </div>
+
+        <div class="review-body">
+
+            <span class="review-label">Penilaian kamu</span>
+
+            <div class="review-result <?= $pesanan['review'] === 'Sesuai' ? 'review-sesuai' : 'review-tidak-sesuai' ?>">
+                <i data-lucide="<?= $pesanan['review'] === 'Sesuai' ? 'check-circle' : 'alert-circle' ?>"></i>
+
+                <?= $pesanan['review'] === 'Sesuai' ? 'Sudah sesuai' : 'Belum sesuai' ?>
+            </div>
+
+            <span class="review-label">Catatan</span>
+
+            <div class="review-note">
+                <?= !empty($pesanan['catatan_review'])
+                    ? nl2br(htmlspecialchars($pesanan['catatan_review']))
+                    : 'Tidak ada catatan tambahan.' ?>
+            </div>
+
+        </div>
+
+        <div class="review-footer">
+            <button type="button" id="tutupLihatReview">
+                Tutup
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="assets/js/pelanggan.js?v=<?= filemtime(__DIR__ . '/assets/js/pelanggan.js') ?>"></script>
+
 <script>
     lucide.createIcons();
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Modal Berikan Review
+    const btnReview = document.getElementById('btnReview');
+    const modalReview = document.getElementById('modalReview');
+    const tutupReview = document.getElementById('tutupReview');
+
+    if (btnReview && modalReview) {
+        btnReview.addEventListener('click', function () {
+            modalReview.style.display = 'flex';
+        });
+    }
+
+    if (tutupReview && modalReview) {
+        tutupReview.addEventListener('click', function () {
+            modalReview.style.display = 'none';
+        });
+    }
+
+    // Tutup modal jika klik area luar
+    if (modalReview) {
+        modalReview.addEventListener('click', function (e) {
+            if (e.target === modalReview) {
+                modalReview.style.display = 'none';
+            }
+        });
+    }
+
+});
+
+// MODAL LIHAT REVIEW
+const btnLihatReview = document.getElementById('btnLihatReview');
+const modalLihatReview = document.getElementById('modalLihatReview');
+const tutupLihatReview = document.getElementById('tutupLihatReview');
+
+if (btnLihatReview && modalLihatReview) {
+    btnLihatReview.addEventListener('click', function () {
+        modalLihatReview.style.display = 'flex';
+    });
+}
+
+if (tutupLihatReview && modalLihatReview) {
+    tutupLihatReview.addEventListener('click', function () {
+        modalLihatReview.style.display = 'none';
+    });
+}
+
+if (modalLihatReview) {
+    modalLihatReview.addEventListener('click', function (e) {
+        if (e.target === modalLihatReview) {
+            modalLihatReview.style.display = 'none';
+        }
+    });
+}
+</script>
+
+
+
 </body>
 </html>

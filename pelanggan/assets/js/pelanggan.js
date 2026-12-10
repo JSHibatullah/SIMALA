@@ -324,3 +324,60 @@ document.addEventListener('click', function (event) {
         lucide.createIcons();
     }
 });
+
+// ===================================
+// MODAL REVIEW PESANAN
+// ===================================
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const modalReview = document.getElementById('modalReview');
+    const btnReview = document.getElementById('btnReview');
+    const tutupReview = document.getElementById('tutupReview');
+
+    const modalLihatReview = document.getElementById('modalLihatReview');
+    const btnLihatReview = document.getElementById('btnLihatReview');
+    const tutupLihatReview = document.getElementById('tutupLihatReview');
+
+    // Buka modal review
+    btnReview?.addEventListener('click', function () {
+        if (modalReview) {
+            modalReview.style.display = 'flex';
+        }
+    });
+
+    // Tutup modal review
+    tutupReview?.addEventListener('click', function () {
+        if (modalReview) {
+            modalReview.style.display = 'none';
+        }
+    });
+
+    // Buka modal lihat review
+    btnLihatReview?.addEventListener('click', function () {
+        if (modalLihatReview) {
+            modalLihatReview.style.display = 'flex';
+        }
+    });
+
+    // Tutup modal lihat review
+    tutupLihatReview?.addEventListener('click', function () {
+        if (modalLihatReview) {
+            modalLihatReview.style.display = 'none';
+        }
+    });
+
+    // Tutup modal jika klik area luar
+    [modalReview, modalLihatReview].forEach(function (modal) {
+
+        modal?.addEventListener('click', function (e) {
+
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+
+        });
+
+    });
+
+});

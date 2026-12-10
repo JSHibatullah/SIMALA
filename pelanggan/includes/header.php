@@ -8,7 +8,6 @@
     <title>Si-Mala</title>
     <link rel="preload" href="<?= simala_asset('fonts/inter-latin-variable.woff2') ?>" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= simala_asset('dist/app.css') ?>">
-
     <link rel="stylesheet" href="<?= simala_asset('dist/pelanggan.css') ?>">
     <script src="<?= simala_asset('dist/icons.js') ?>"></script>
 </head>
